@@ -4,6 +4,7 @@ require("dotenv").config();
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const router = require("./routes/index.routes");
+const { cloudinaryConnect } = require("./config/cloudinary");
 const PORT = process.env.PORT || 8000;
 
 // Middlewares
@@ -25,3 +26,5 @@ app.listen(PORT, () => {
   console.log(`🚀 App listening on the port ${PORT}`);
   console.log("=================================");
 });
+
+cloudinaryConnect();
