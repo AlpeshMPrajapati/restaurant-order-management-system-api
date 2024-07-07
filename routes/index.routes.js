@@ -3,9 +3,13 @@ const router = express.Router();
 const authRouter = require("./auth.routes");
 const categoryRouter = require("./category.routes");
 const categoryItemRoutes = require("./categoryItem.routes");
+const orderRouter = require("./order.routes");
+const tableRouter = require("./table.routes");
 
 router.use("/", authRouter);
 router.use("/categories", categoryRouter);
-router.use("/api/category-items", categoryItemRoutes);
+router.use("/category-items", categoryItemRoutes);
+router.use("/orders", orderRouter);
+router.use("/tables", tableRouter);
 
 module.exports = router;
