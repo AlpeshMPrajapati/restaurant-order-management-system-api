@@ -38,6 +38,7 @@ module.exports = {
           model: "roles",
           key: "id",
         },
+        defaultValue: 1,
       },
       address: {
         type: Sequelize.STRING,

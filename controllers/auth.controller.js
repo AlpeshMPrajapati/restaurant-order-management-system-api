@@ -1,11 +1,31 @@
 const { asyncHandler } = require("../helpers/asyncHandler.helper");
-const { ApiError } = require("../helpers/ApiErrror.helper");
+const { ApiError } = require("../helpers/ApiError.helper");
 const { ApiResponse } = require("../helpers/ApiResponse.helper");
-const { getUserByEmail } = require("../repositories/user.repository");
+const {
+  getUserByEmail,
+  createUser,
+} = require("../repositories/user.repository");
 const { uploadImageToCloudinary } = require("../services/cloudinary.service");
+const db = require("../models/index");
+const { profile_pictures } = db;
+const bcrypt = require("bcrypt");
+const JWT = require("jsonwebtoken");
+require("dotenv").config();
 
 exports.registerUser = asyncHandler(async (req, res) => {
-  const { firstName, lastName, email, password, phoneNo, address } = req.body;
+  const {
+    firstName,
+    lastName,
+    email,
+    password,
+    phoneNo,
+    address,
+    confirmPassword,
+  } = req.body;
+
+  if (password !== confirmPassword) {
+    throw new ApiError(400, "Password and Confirm Password doesn't match !");
+  }
 
   const existedUser = await getUserByEmail(email);
 
@@ -26,7 +46,71 @@ exports.registerUser = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Avatar file is required");
   }
 
+  const activationKey = crypto.randomUUID();
+  let salt = bcrypt.genSaltSync(10);
+  const hashedPassword = await bcrypt.hashSync(password, salt);
+  const user = await createUser({
+    first_name: firstName,
+    last_name: lastName,
+    email: email,
+    password: hashedPassword,
+    phone_no: phoneNo,
+    address: address,
+    activation_key: activationKey,
+  });
+
+  user.profile = avatar.secure_url;
+
+  await profile_pictures.create({ user_id: user.id, url: avatar.secure_url });
+
+  if (!res) {
+    throw new ApiError(500, "Something went wrong while registering the user");
+  }
+
   return res
     .status(201)
-    .json(new ApiResponse(200,req.body, "User registered Successfully"));
+    .json(new ApiResponse(200, user, "User registered Successfully"));
+});
+
+exports.loginUser = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
+
+  const user = await getUserByEmail(email);
+
+  if (!user) {
+    throw new ApiError(401, "Invalid email or password");
+  }
+
+  const isPasswordValid = await bcrypt.compareSync(password, user.password);
+
+  if (!isPasswordValid) {
+    throw new ApiError(401, "Invalid email or password");
+  }
+
+  const payload = {
+    id: user.id,
+    email: user.email,
+    roleId: user.role_id,
+  };
+
+  const token = await JWT.sign(payload, process.env.JWT_SECRET, {
+    expiresIn: "1d",
+  });
+
+  return res
+    .status(200)
+    .cookie("token", token, { maxAge: 4 * 24 * 60 * 60 * 1000, httpOnly: true })
+    .json(new ApiResponse(200, { user, token }, "Login successful"));
+});
+
+exports.getUser = asyncHandler(async (req, res) => {
+  const id = req.user.id;
+
+  const user = await getUserById(id);
+
+  if (!user) {
+    throw new ApiError(400, "User not found");
+  }
+
+  return res.status(200).json(new ApiResponse(200, user));
 });

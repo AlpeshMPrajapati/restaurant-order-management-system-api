@@ -10,6 +10,10 @@ exports.registerUserSchema = z.object({
     .string({ required_error: "Password is required" })
     .min(6, "Password  must be at least 6 characters")
     .max(20, "Password must be at most 20 characters"),
+  confirmPassword: z
+    .string({ required_error: "Confirm Password is required" })
+    .min(6, "Password  must be at least 6 characters")
+    .max(20, "Password must be at most 20 characters"),
   phoneNo: z
     .string({
       required_error: "Phone Number is required",
@@ -24,10 +28,6 @@ exports.loginUserSchema = z.object({
     .email("Invalid Email"),
   password: z
     .string({ required_error: "Password is required" })
-    .min(6, "Password  must be at least 6 characters")
-    .max(20, "Password must be at most 20 characters"),
-  confirmPassword: z
-    .string({ required_error: "Confirm Password is required" })
     .min(6, "Password  must be at least 6 characters")
     .max(20, "Password must be at most 20 characters"),
 });

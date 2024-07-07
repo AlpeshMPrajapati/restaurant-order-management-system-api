@@ -20,3 +20,13 @@ exports.getUserByEmail = async (email) => {
     throw error;
   }
 };
+
+exports.createUser = async (details) => {
+  try {
+    const res = await user.create(details);
+
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};

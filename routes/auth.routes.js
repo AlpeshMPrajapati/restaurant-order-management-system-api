@@ -2,8 +2,11 @@ const express = require("express");
 const router = express.Router();
 const { upload } = require("../middlewares/multer.middleware");
 const { validateData } = require("../middlewares/validation.middleware");
-const { registerUserSchema } = require("../validations/auth.validation");
-const { registerUser } = require("../controllers/auth.controller");
+const {
+  registerUserSchema,
+  loginUserSchema,
+} = require("../validations/auth.validation");
+const { registerUser, loginUser } = require("../controllers/auth.controller");
 router
   .route("/register")
   .post(
@@ -11,5 +14,7 @@ router
     validateData(registerUserSchema),
     registerUser
   );
+
+router.route("/login").post(validateData(loginUserSchema), loginUser);
 
 module.exports = router;
