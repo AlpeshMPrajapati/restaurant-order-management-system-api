@@ -8,7 +8,7 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      // define association here
+      user.belongsTo(models.role, {foreignKey:'role_id'})
     }
   }
   user.init(
@@ -43,6 +43,7 @@ module.exports = (sequelize, DataTypes) => {
           model: "roles",
           key: "id",
         },
+        defaultValue: 1,
       },
       address: {
         type: DataTypes.STRING,
@@ -53,7 +54,7 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: false,
         allowNull: false,
       },
-      activation_key:{
+      activation_key: {
         type: DataTypes.STRING,
         allowNull: false,
       },
