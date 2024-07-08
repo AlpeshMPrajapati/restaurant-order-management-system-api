@@ -4,6 +4,7 @@ const { ApiResponse } = require("../helpers/ApiResponse.helper");
 const {
   getUserByEmail,
   createUser,
+  getUserProfile,
 } = require("../repositories/user.repository");
 const { uploadImageToCloudinary } = require("../services/cloudinary.service");
 const db = require("../models/index");
@@ -77,7 +78,7 @@ exports.loginUser = asyncHandler(async (req, res) => {
 
   const user = await getUserByEmail(email);
 
-  if (!user) {
+  if (!user || !user.is_active) {
     throw new ApiError(401, "Invalid email or password");
   }
 
@@ -87,6 +88,11 @@ exports.loginUser = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Invalid email or password");
   }
 
+  const resp = await getUserProfile(user.id);
+  let profile = "";
+  if (resp) {
+    profile = resp.url;
+  }
   const payload = {
     id: user.id,
     email: user.email,
@@ -97,10 +103,14 @@ exports.loginUser = asyncHandler(async (req, res) => {
     expiresIn: "1d",
   });
 
+  const { password: _, ...userDetail } = user;
+
   return res
     .status(200)
     .cookie("token", token, { maxAge: 4 * 24 * 60 * 60 * 1000, httpOnly: true })
-    .json(new ApiResponse(200, { user, token }, "Login successful"));
+    .json(
+      new ApiResponse(200, { userDetail, profile, token }, "Login successful")
+    );
 });
 
 exports.getUser = asyncHandler(async (req, res) => {
