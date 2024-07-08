@@ -12,15 +12,35 @@ const {
   deleteOrder,
   getAllOrders,
 } = require("../controllers/order.controller");
+const { auth } = require("../middlewares/auth.middleware");
+const { checkPermission } = require("../middlewares/permission.middleware");
 
-router.route("/").post(validateData(createOrderSchema), createOrder);
+router
+  .route("/")
+  .post(
+    auth,
+    checkPermission(["USER.WRITE", "ADMIN.WRITE"]),
+    validateData(createOrderSchema),
+    createOrder
+  );
 
-router.route("/").get(getAllOrders);
+router.route("/").get(auth, checkPermission(["ADMIN.READ"]), getAllOrders);
 
-router.route("/:id").get(getOrderById);
+router
+  .route("/:id")
+  .get(auth, checkPermission(["USER.READ", "ADMIN.READ"]), getOrderById);
 
-router.route("/:id").put(validateData(updateOrderSchema), updateOrder);
+router
+  .route("/:id")
+  .put(
+    auth,
+    checkPermission(["USER.EDIT", "ADMIN.EDIT"]),
+    validateData(updateOrderSchema),
+    updateOrder
+  );
 
-router.route("/:id").delete(deleteOrder);
+router
+  .route("/:id")
+  .delete(auth, checkPermission(["USER.DELETE", "ADMIN.DELETE"]), deleteOrder);
 
 module.exports = router;
