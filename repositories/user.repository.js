@@ -1,5 +1,5 @@
 const db = require("../models/index");
-const { user } = db;
+const { user, profile_pictures } = db;
 
 exports.getUserById = async (id) => {
   try {
@@ -13,7 +13,7 @@ exports.getUserById = async (id) => {
 
 exports.getUserByEmail = async (email) => {
   try {
-    const res = await user.findOne({ where: { email: email } });
+    const res = await user.findOne({ where: { email: email }, raw: true });
 
     return res;
   } catch (error) {
@@ -25,6 +25,17 @@ exports.createUser = async (details) => {
   try {
     const res = await user.create(details);
 
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};
+
+exports.getUserProfile = async (userId) => {
+  try {
+    const res = await profile_pictures.findOne({
+      where: { user_id: userId, is_active: 1 },
+    });
     return res;
   } catch (error) {
     throw error;
