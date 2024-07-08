@@ -10,6 +10,13 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       category_item.hasMany(models.assets, { foreignKey: "item_id" });
       category_item.belongsTo(models.category, { foreignKey: "category_id" });
+      category_item.hasMany(models.order_item, { foreignKey: "item_id" });
+      category_item.belongsToMany(models.type, {
+        through: "item_has_types",
+        as: "types",
+        foreignKey: "item_id",
+      });
+      category_item.hasMany(models.like, { foreignKey: "item_id" });
     }
   }
   category_item.init(

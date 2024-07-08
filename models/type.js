@@ -8,7 +8,12 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      // define association here
+      type.belongsToMany(models.category_item, {
+        through: "item_has_types",
+        as: "items",
+        foreignKey: "type_id",
+      });
+      type.hasMany(models.order_item, { foreignKey: "type_id" });
     }
   }
   type.init(

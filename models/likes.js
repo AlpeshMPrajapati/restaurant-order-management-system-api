@@ -8,7 +8,8 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      // define association here
+      like.belongsTo(models.category_item, { foreignKey: "item_id" });
+      like.belongsTo(models.user, { foreignKey: "user_id" });
     }
   }
   like.init(
