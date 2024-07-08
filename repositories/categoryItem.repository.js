@@ -1,5 +1,5 @@
 const db = require("../models/index");
-const { category_item } = db;
+const { category_item, assets } = db;
 
 exports.getCategoryItemById = async (id) => {
   try {
@@ -48,6 +48,19 @@ exports.getAllCategoryItemsByCategory = async (categoryId) => {
     });
     return menuItems;
   } catch (error) {
+    throw error;
+  }
+};
+
+exports.createAssets = async (itemId, urls) => {
+  const t = await db.sequelize.transaction();
+  try {
+    const imagesObj = urls.map((url) => ({ item_id: itemId, url }));
+    const images = await assets.bulkCreate(imagesObj, { transaction: t });
+    await t.commit();
+    return images;
+  } catch (error) {
+    t.rollback();
     throw error;
   }
 };

@@ -14,10 +14,11 @@ const {
 } = require("../validations/categoryItem.validation");
 const { auth } = require("../middlewares/auth.middleware");
 const { checkPermission } = require("../middlewares/permission.middleware");
-
+const {upload} = require("../middlewares/multer.middleware")
 router
   .route("/")
   .post(
+    upload.any(),
     auth,
     checkPermission(["ADMIN.WRITE"]),
     validateData(createCategoryItemSchema),
