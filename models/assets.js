@@ -8,7 +8,10 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      // define association here
+      // define association with category_item
+      assets.belongsTo(models.category_item, {
+        foreignKey: "item_id",
+      });
     }
   }
   assets.init(

@@ -45,6 +45,7 @@ exports.getAllCategoryItemsByCategory = async (categoryId) => {
   try {
     const menuItems = await category_item.findAll({
       where: { category_id: categoryId },
+      include:[assets]
     });
     return menuItems;
   } catch (error) {
