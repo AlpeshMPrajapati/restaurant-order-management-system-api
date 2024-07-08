@@ -7,11 +7,34 @@ const {
   updateCategoryItem,
   deleteCategoryItem,
   getAllCategoryItemsByCategory,
+  createAssets,
 } = require("../repositories/categoryItem.repository");
+const { uploadImageToCloudinary } = require("../services/cloudinary.service");
 
 // Create Menu Item
 exports.createCategoryItem = asyncHandler(async (req, res) => {
   const { name, description, price, categoryId, isAvailable } = req.body;
+
+  const itemImages = req.file || req.files;
+
+  if (!itemImages && !itemImages?.length) {
+    throw new ApiError(400, "Please upload item images");
+  }
+
+  //upload images on cloudinary
+  const itemImagesUrls = await Promise.all(
+    itemImages.map((itemImage) => {
+      return new Promise((resolve, reject) => {
+        uploadImageToCloudinary(itemImage.path, "itemImages")
+          .then((result) => {
+            resolve(result.secure_url);
+          })
+          .catch((err) => {
+            reject(err);
+          });
+      });
+    })
+  );
 
   const newMenuItem = await createCategoryItem({
     name,
@@ -21,9 +44,17 @@ exports.createCategoryItem = asyncHandler(async (req, res) => {
     is_available: isAvailable || true,
   });
 
+  const allImages = await createAssets(newMenuItem.id, itemImagesUrls);
+  console.log(allImages)
   return res
     .status(201)
-    .json(new ApiResponse(201, newMenuItem, "Menu item created successfully"));
+    .json(
+      new ApiResponse(
+        201,
+        { newMenuItem, imageUrls: itemImagesUrls },
+        "Menu item created successfully"
+      )
+    );
 });
 
 // Get All Menu Items by Category
