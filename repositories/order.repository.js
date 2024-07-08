@@ -30,13 +30,45 @@ exports.getOrderById = async (id) => {
   }
 };
 
-exports.updateOrder = async (id, updateDetails) => {
+exports.updateOrder = async (id, updateDetails, newOrderItems) => {
   const t = await db.sequelize.transaction();
+  console.log(id)
   try {
     const updatedOrder = await order.update(updateDetails, {
       where: { id },
       transaction: t,
     });
+
+    if (!updatedOrder[0]) {
+      await t.rollback();
+      throw new Error("Order Not found");
+    }
+
+    if (newOrderItems && newOrderItems.length > 0) {
+      const existingOrderItems = await order_item.findAll({
+        where: { order_id: id },
+        transaction: t,
+      });
+
+      const existingOrderItemsId = existingOrderItems.map((item) => item.id);
+
+      for (const item of newOrderItems) {
+        // update order Item
+        if (existingOrderItemsId.includes(item.item_id)) {
+          await order_item.update(item, {
+            where: { id: item.item_id },
+            transaction: t,
+          });
+        } else {
+          // insert new Order item
+          item.order_id = id;
+          await order_item.create(item, {
+            transaction: t,
+          });
+        }
+      }
+    }
+
     await t.commit();
     return updatedOrder;
   } catch (error) {
