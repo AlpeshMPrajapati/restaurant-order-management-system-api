@@ -12,15 +12,37 @@ const {
   deleteTable,
   getAllTables,
 } = require("../controllers/table.controller");
+const { auth } = require("../middlewares/auth.middleware");
+const { checkPermission } = require("../middlewares/permission.middleware");
 
-router.route("/").post(validateData(createTableSchema), createTable);
+router
+  .route("/")
+  .post(
+    auth,
+    checkPermission(["ADMIN.WRITE"]),
+    validateData(createTableSchema),
+    createTable
+  );
 
-router.route("/").get(getAllTables);
+router
+  .route("/")
+  .get(auth, checkPermission(["USER.READ", "ADMIN.READ"]), getAllTables);
 
-router.route("/:id").get(getTableById);
+router
+  .route("/:id")
+  .get(auth, checkPermission(["USER.READ", "ADMIN.READ"]), getTableById);
 
-router.route("/:id").put(validateData(updateTableSchema), updateTable);
+router
+  .route("/:id")
+  .put(
+    auth,
+    checkPermission(["ADMIN.EDIT"]),
+    validateData(updateTableSchema),
+    updateTable
+  );
 
-router.route("/:id").delete(deleteTable);
+router
+  .route("/:id")
+  .delete(auth, checkPermission(["ADMIN.DELETE"]), deleteTable);
 
 module.exports = router;

@@ -25,6 +25,25 @@ module.exports = {
           permission: "USER.DELETE",
           created_at: new Date(),
           updated_at: new Date(),
+        },        {
+          permission: "ADMIN.READ",
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
+        {
+          permission: "ADMIN.WRITE",
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
+        {
+          permission: "ADMIN.EDIT",
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
+        {
+          permission: "ADMIN.DELETE",
+          created_at: new Date(),
+          updated_at: new Date(),
         },
       ],
       {
