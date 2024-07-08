@@ -60,8 +60,10 @@ exports.updateTable = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Table not found");
   }
 
+  const updated = await getTableById(id);
+
   return res.json(
-    new ApiResponse(200, updatedTable, "Table updated successfully")
+    new ApiResponse(200, updated, "Table updated successfully")
   );
 });
 

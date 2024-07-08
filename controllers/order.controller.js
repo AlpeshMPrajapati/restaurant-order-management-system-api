@@ -52,20 +52,26 @@ exports.getOrderById = asyncHandler(async (req, res) => {
 // Update Order
 exports.updateOrder = asyncHandler(async (req, res) => {
   const id = req.params.id;
-  const { total, status, completeTime } = req.body;
+  const { total, status, completeTime, orderItems } = req.body;
 
-  const updatedOrder = await updateOrder(id, {
-    total,
-    status,
-    complete_time: completeTime,
-  });
+  const updatedOrder = await updateOrder(
+    id,
+    {
+      total,
+      status,
+      complete_time: completeTime,
+    },
+    orderItems
+  );
 
   if (!updatedOrder) {
     throw new ApiError(404, "Order not found");
   }
 
+  const updated = await getOrderById(id)
+
   return res.json(
-    new ApiResponse(200, updatedOrder, "Order updated successfully")
+    new ApiResponse(200, updated, "Order updated successfully")
   );
 });
 
