@@ -22,7 +22,10 @@ module.exports = {
           updated_at: new Date(),
         },
       ],
-      {}
+      {
+        validate: true,
+        ignoreDuplicates: true,
+      }
     );
   },
 
