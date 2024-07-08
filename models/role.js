@@ -16,6 +16,7 @@ module.exports = (sequelize, DataTypes) => {
       role: {
         type: DataTypes.STRING,
         allowNull: false,
+        unique: true,
       },
       created_at: {
         allowNull: false,

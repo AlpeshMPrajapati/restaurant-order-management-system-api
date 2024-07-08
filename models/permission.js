@@ -15,6 +15,7 @@ module.exports = (sequelize, DataTypes) => {
       permission: {
         type: DataTypes.STRING,
         allowNull: false,
+        unique: true,
       },
       created_at: {
         allowNull: false,
