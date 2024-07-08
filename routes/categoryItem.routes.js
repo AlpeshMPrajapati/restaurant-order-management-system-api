@@ -12,19 +12,41 @@ const {
   createCategoryItemSchema,
   updateCategoryItemSchema,
 } = require("../validations/categoryItem.validation");
+const { auth } = require("../middlewares/auth.middleware");
+const { checkPermission } = require("../middlewares/permission.middleware");
 
 router
   .route("/")
-  .post(validateData(createCategoryItemSchema), createCategoryItem);
+  .post(
+    auth,
+    checkPermission(["ADMIN.WRITE"]),
+    validateData(createCategoryItemSchema),
+    createCategoryItem
+  );
 
-router.route("/category/:categoryId").get(getAllCategoryItemsByCategory);
-
-router.route("/:id").get(getCategoryItemById);
+router
+  .route("/category/:categoryId")
+  .get(
+    auth,
+    checkPermission(["ADMIN.READ", "USER.READ"]),
+    getAllCategoryItemsByCategory
+  );
 
 router
   .route("/:id")
-  .put(validateData(updateCategoryItemSchema), updateCategoryItem);
+  .get(auth, checkPermission(["ADMIN.READ", "USER.READ"]), getCategoryItemById);
 
-router.route("/:id").delete(deleteCategoryItem);
+router
+  .route("/:id")
+  .put(
+    auth,
+    checkPermission(["ADMIN.EDIT"]),
+    validateData(updateCategoryItemSchema),
+    updateCategoryItem
+  );
+
+router
+  .route("/:id")
+  .delete(auth, checkPermission(["ADMIN.DELETE"]), deleteCategoryItem);
 
 module.exports = router;
