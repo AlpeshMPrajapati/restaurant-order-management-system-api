@@ -6,7 +6,8 @@ const {
   registerUserSchema,
   loginUserSchema,
 } = require("../validations/auth.validation");
-const { registerUser, loginUser } = require("../controllers/auth.controller");
+const { registerUser, loginUser, currUser, logout } = require("../controllers/auth.controller");
+const {auth} = require("../middlewares/auth.middleware")
 router
   .route("/register")
   .post(
@@ -16,5 +17,7 @@ router
   );
 
 router.route("/login").post(validateData(loginUserSchema), loginUser);
+router.route("/currUser").get(auth, currUser);
+router.route("/logout").get(auth, logout);
 
 module.exports = router;

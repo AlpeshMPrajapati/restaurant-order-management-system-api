@@ -124,3 +124,12 @@ exports.getUser = asyncHandler(async (req, res) => {
 
   return res.status(200).json(new ApiResponse(200, user));
 });
+
+exports.currUser = asyncHandler(async (req, res) => {
+  return res.status(200).json(new ApiResponse(200, null));
+});
+
+exports.logout = asyncHandler((req, res) => {
+  res.clearCookie("token");
+  return res.status(200).json(new ApiResponse(200, null));
+});
