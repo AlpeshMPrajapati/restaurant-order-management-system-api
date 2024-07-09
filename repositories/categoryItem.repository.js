@@ -1,5 +1,5 @@
 const db = require("../models/index");
-const { category_item, assets } = db;
+const { category_item, assets,like } = db;
 
 exports.getCategoryItemById = async (id) => {
   try {
@@ -45,7 +45,7 @@ exports.getAllCategoryItemsByCategory = async (categoryId) => {
   try {
     const menuItems = await category_item.findAll({
       where: { category_id: categoryId },
-      include:[assets]
+      include: [assets],
     });
     return menuItems;
   } catch (error) {
@@ -62,6 +62,43 @@ exports.createAssets = async (itemId, urls) => {
     return images;
   } catch (error) {
     t.rollback();
+    throw error;
+  }
+};
+
+exports.getTopItem = async () => {
+  try {
+    const result = await category_item.findAll({
+      attributes: [
+        "id",
+        "category_id",
+        "name",
+        "description",
+        "price",
+        "is_available",
+        [db.Sequelize.literal("COUNT(likes.id)"), "likeCount"],
+        [db.Sequelize.literal("assets.url"), "url"],
+      ],
+      include: [
+        {
+          model: assets,
+          key:"item_id",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: like,
+          key:"item_id",
+          attributes: [],
+          required: false,
+        },
+      ],
+      group: ["id", "likes.item_id", "assets.url"],
+      order:[["likeCount","DESC"]],
+    });
+    return result
+  } catch (error) {
+    console.log(error)
     throw error;
   }
 };

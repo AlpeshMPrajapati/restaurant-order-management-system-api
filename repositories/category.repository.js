@@ -1,5 +1,5 @@
 const db = require("../models/index");
-const { category } = db;
+const { category, category_item, assets, like } = db;
 
 exports.getCategoryById = async (id) => {
   try {
@@ -43,7 +43,24 @@ exports.deleteCategory = async (id) => {
 
 exports.getAllCategories = async () => {
   try {
-    const categories = await category.findAll();
+    const categories = await category.findAll({
+      include: [
+        {
+          model: category_item,
+          key: "category_id",
+          include: [
+            {
+              model: assets,
+              key: "item_id",
+            },
+            {
+              model: like,
+              key: "item_id",
+            },
+          ],
+        },
+      ],
+    });
     return categories;
   } catch (error) {
     throw error;
