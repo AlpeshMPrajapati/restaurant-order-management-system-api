@@ -8,7 +8,7 @@ exports.validateData = (schema) => {
     } catch (error) {
       if (error instanceof z.ZodError) {
         const errorMessages = error.errors.map((err) => ({
-          message: `${err.message}`,
+          [err.path[0]]: `${err.message}`,
         }));
         return res.status(400).json({ success: false, messages: errorMessages });
       } else {
