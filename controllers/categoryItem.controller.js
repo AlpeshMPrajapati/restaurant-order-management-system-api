@@ -8,6 +8,7 @@ const {
   deleteCategoryItem,
   getAllCategoryItemsByCategory,
   createAssets,
+  getTopItem,
 } = require("../repositories/categoryItem.repository");
 const { uploadImageToCloudinary } = require("../services/cloudinary.service");
 
@@ -45,7 +46,7 @@ exports.createCategoryItem = asyncHandler(async (req, res) => {
   });
 
   const allImages = await createAssets(newMenuItem.id, itemImagesUrls);
-  console.log(allImages)
+  console.log(allImages);
   return res
     .status(201)
     .json(
@@ -113,4 +114,11 @@ exports.deleteCategoryItem = asyncHandler(async (req, res) => {
   }
 
   return res.json(new ApiResponse(200, null, "Menu item deleted successfully"));
+});
+
+exports.getTopItem = asyncHandler(async (req, res) => {
+  const topItem = await getTopItem();
+  return res.json(
+    new ApiResponse(200, topItem, "Top Item retrieved successfully")
+  );
 });

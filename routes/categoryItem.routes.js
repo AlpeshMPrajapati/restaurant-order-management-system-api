@@ -6,6 +6,7 @@ const {
   getCategoryItemById,
   updateCategoryItem,
   deleteCategoryItem,
+  getTopItem,
 } = require("../controllers/categoryItem.controller");
 const { validateData } = require("../middlewares/validation.middleware");
 const {
@@ -14,7 +15,7 @@ const {
 } = require("../validations/categoryItem.validation");
 const { auth } = require("../middlewares/auth.middleware");
 const { checkPermission } = require("../middlewares/permission.middleware");
-const {upload} = require("../middlewares/multer.middleware")
+const { upload } = require("../middlewares/multer.middleware");
 router
   .route("/")
   .post(
@@ -32,6 +33,8 @@ router
     checkPermission(["ADMIN.READ", "USER.READ"]),
     getAllCategoryItemsByCategory
   );
+
+router.route("/topItem").get(getTopItem);
 
 router
   .route("/:id")
