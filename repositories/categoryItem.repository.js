@@ -1,9 +1,39 @@
 const db = require("../models/index");
-const { category_item, assets,like } = db;
+const { category, category_item, assets, like } = db;
 
 exports.getCategoryItemById = async (id) => {
   try {
-    const menuItem = await category_item.findByPk(id);
+    const menuItem = await category_item.findByPk(id, {
+      attributes: [
+        "id",
+        "name",
+        "description",
+        "price",
+        "is_available",
+        [db.Sequelize.col("category.name"), "category_name"],
+        [db.Sequelize.col("assets.url"), "url"],
+        [db.Sequelize.literal("COUNT(likes.id)"),"likeCount"]
+      ],
+      include: [
+        {
+          model: category,
+          attributes: [],
+          as: 'category' 
+        },
+        {
+          model: assets,
+          attributes: [],
+          as: 'assets'
+        },
+        {
+          model:like,
+          attributes:[],
+          as:"likes"
+        }
+      ],
+      group:["id","url","likes.item_id"]
+    });
+    
     return menuItem;
   } catch (error) {
     throw error;
@@ -82,23 +112,23 @@ exports.getTopItem = async () => {
       include: [
         {
           model: assets,
-          key:"item_id",
+          key: "item_id",
           attributes: [],
           required: false,
         },
         {
           model: like,
-          key:"item_id",
+          key: "item_id",
           attributes: [],
           required: false,
         },
       ],
       group: ["id", "likes.item_id", "assets.url"],
-      order:[["likeCount","DESC"]],
+      order: [["likeCount", "DESC"]],
     });
-    return result
+    return result;
   } catch (error) {
-    console.log(error)
+    console.log(error);
     throw error;
   }
 };
