@@ -44,7 +44,7 @@ exports.createCategoryItem = asyncHandler(async (req, res) => {
     .json(
       new ApiResponse(
         201,
-        { newMenuItem, imageUrl: itemImagesUrl.secure_url },
+        { newMenuItem:newMenuItem.dataValues, imageUrl: itemImagesUrl.secure_url },
         "Menu item created successfully"
       )
     );

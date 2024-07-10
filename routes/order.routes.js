@@ -11,6 +11,7 @@ const {
   updateOrder,
   deleteOrder,
   getAllOrders,
+  getOrderCountByMonth,
 } = require("../controllers/order.controller");
 const { auth } = require("../middlewares/auth.middleware");
 const { checkPermission } = require("../middlewares/permission.middleware");
@@ -26,6 +27,7 @@ router
 
 router.route("/").get(auth, checkPermission(["ADMIN.READ"]), getAllOrders);
 
+router.route("/getMonthWiseData").get(getOrderCountByMonth)
 router
   .route("/:id")
   .get(auth, checkPermission(["USER.READ", "ADMIN.READ"]), getOrderById);

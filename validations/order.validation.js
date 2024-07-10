@@ -1,10 +1,9 @@
 const { z } = require("zod");
 
 exports.createOrderSchema = z.object({
-  userId: z.number().int({ required_error: "User ID is required" }),
-  tableId: z.number().int({ required_error: "Table ID is required" }),
+  userId: z.number({required_error:"user id required"}),
+  tableId: z.number({required_error:'table id required'}),
   total: z.number().int({ required_error: "Total is required" }),
-  startTime: z.string({ required_error: "Start Time is required" }).datetime(),
   orderItems: z
     .array(
       z.object({

@@ -7,18 +7,19 @@ const {
   updateOrder,
   deleteOrder,
   getAllOrders,
+  getOrderCountByMonth
 } = require("../repositories/order.repository");
 
 // Create Order
 exports.createOrder = asyncHandler(async (req, res) => {
-  const { userId, tableId, total, startTime, orderItems } = req.body;
+  const { userId, tableId, total, orderItems } = req.body;
 
   const newOrder = await createOrder(
     {
       user_id: userId,
       table_id: tableId,
       total,
-      start_time: startTime,
+      start_time: new Date(),
     },
     orderItems
   );
@@ -86,3 +87,9 @@ exports.deleteOrder = asyncHandler(async (req, res) => {
 
   return res.json(new ApiResponse(200, null, "Order deleted successfully"));
 });
+
+exports.getOrderCountByMonth = asyncHandler(async(req,res)=>{
+  const data = await getOrderCountByMonth();
+  console.log(data);
+  return res.json(new ApiResponse(200, data, "Order Count By Month"));
+})
