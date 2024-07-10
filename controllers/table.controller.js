@@ -11,12 +11,12 @@ const {
 
 // Create Table
 exports.createTable = asyncHandler(async (req, res) => {
-  const { tableNo, capacity, isAvailable } = req.body;
+  const { tableNo, capacity } = req.body;
 
   const newTable = await createTable({
     table_no: tableNo,
     capacity,
-    is_available: isAvailable,
+    is_available: true,
   });
 
   return res

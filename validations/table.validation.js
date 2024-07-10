@@ -2,18 +2,17 @@ const { z } = require("zod");
 
 exports.createTableSchema = z.object({
   tableNo: z
-    .number({
+    .string({
       required_error: "Please Enter Table Number",
       invalid_type_error: "Please Enter valid Number",
     })
-    .int({ required_error: "Table Number is required" }),
+    .min(1,{ required_error: "Table Number is required" }),
   capacity: z
     .number({
       required_error: "Please Enter Capacity",
       invalid_type_error: "Please Enter valid Number",
     })
     .int({ required_error: "Capacity is required" }),
-  isAvailable: z.boolean().optional().default(true),
 });
 
 exports.updateTableSchema = z.object({
