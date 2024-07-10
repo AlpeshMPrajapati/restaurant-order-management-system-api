@@ -7,6 +7,7 @@ const {
   updateCategoryItem,
   deleteCategoryItem,
   getTopItem,
+  getAllCategoryItems,
 } = require("../controllers/categoryItem.controller");
 const { validateData } = require("../middlewares/validation.middleware");
 const {
@@ -19,12 +20,13 @@ const { upload } = require("../middlewares/multer.middleware");
 router
   .route("/")
   .post(
-    upload.any(),
     auth,
+    upload.single("productImage"),
     checkPermission(["ADMIN.WRITE"]),
     validateData(createCategoryItemSchema),
     createCategoryItem
-  );
+  ).get(getAllCategoryItems)
+
 
 router
   .route("/category/:categoryId")
@@ -42,6 +44,7 @@ router
   .route("/:id")
   .put(
     auth,
+    upload.single("productImage"),
     checkPermission(["ADMIN.EDIT"]),
     validateData(updateCategoryItemSchema),
     updateCategoryItem

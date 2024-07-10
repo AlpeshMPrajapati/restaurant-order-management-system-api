@@ -5,10 +5,7 @@ exports.createCategoryItemSchema = z.object({
   description: z.string({ required_error: "Description is required" }),
   price: z
     .string({ required_error: "Price is required" })
-    .refine(
-      (val) => !isNaN(parseFloat(val)) && isFinite(val),
-      "Price must be a number"
-    ),
+    .refine((val) => !isNaN(val) && isFinite(val), "Price must be a number"),
   categoryId: z.string({ required_error: "Category ID is required" }),
   isAvailable: z
     .string()
@@ -23,10 +20,7 @@ exports.updateCategoryItemSchema = z.object({
   description: z.string({ required_error: "Description is required" }),
   price: z
     .string({ required_error: "Price is required" })
-    .refine(
-      (val) => !isNaN(parseFloat(val)) && isFinite(val),
-      "Price must be a number"
-    ),
+    .refine((val) => !isNaN(val) && isFinite(val), "Price must be a number"),
   categoryId: z.string({ required_error: "Category ID is required" }),
   isAvailable: z
     .string()
