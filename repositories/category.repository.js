@@ -52,6 +52,8 @@ exports.getAllCategories = async () => {
             {
               model: assets,
               key: "item_id",
+              limit: 1,
+              order: [["created_at", "DESC"]],
             },
             {
               model: like,

@@ -2,40 +2,51 @@ const db = require("../models/index");
 const { category, category_item, assets, like } = db;
 
 exports.getCategoryItemById = async (id) => {
+  const t = await db.sequelize.transaction();
   try {
-    const menuItem = await category_item.findByPk(id, {
-      attributes: [
-        "id",
-        "name",
-        "description",
-        "price",
-        "is_available",
-        [db.Sequelize.col("category.name"), "category_name"],
-        [db.Sequelize.col("assets.url"), "url"],
-        [db.Sequelize.literal("COUNT(likes.id)"),"likeCount"]
-      ],
-      include: [
-        {
-          model: category,
-          attributes: [],
-          as: 'category' 
-        },
-        {
-          model: assets,
-          attributes: [],
-          as: 'assets'
-        },
-        {
-          model:like,
-          attributes:[],
-          as:"likes"
-        }
-      ],
-      group:["id","url","likes.item_id"]
-    });
-    
-    return menuItem;
+    const menuItem = await category_item.findByPk(
+      id,
+      {
+        attributes: [
+          "id",
+          "name",
+          "description",
+          "price",
+          "is_available",
+          [db.Sequelize.col("category.name"), "category_name"],
+          [db.Sequelize.literal("COUNT(likes.id)"), "likeCount"],
+        ],
+        include: [
+          {
+            model: category,
+            attributes: [],
+            as: "category",
+          },
+          {
+            model: like,
+            attributes: [],
+            as: "likes",
+          },
+        ],
+        group: ["id", "likes.item_id"],
+      },
+      { transaction: t }
+    );
+
+    const asset = await assets.findOne(
+      {
+        where: { item_id: id },
+        attributes: ["id", "url"],
+        order: [["created_at", "DESC"]],
+      },
+      { transaction: t }
+    );
+
+    await t.commit();
+
+    return { menuItem, asset };
   } catch (error) {
+    await t.rollback();
     throw error;
   }
 };
@@ -75,7 +86,14 @@ exports.getAllCategoryItemsByCategory = async (categoryId) => {
   try {
     const menuItems = await category_item.findAll({
       where: { category_id: categoryId },
-      include: [assets],
+      include: [
+        {
+          model: assets,
+          as: "assets",
+          limit: 1,
+          order: [["created_at", "DESC"]],
+        },
+      ],
     });
     return menuItems;
   } catch (error) {
@@ -83,15 +101,11 @@ exports.getAllCategoryItemsByCategory = async (categoryId) => {
   }
 };
 
-exports.createAssets = async (itemId, urls) => {
-  const t = await db.sequelize.transaction();
+exports.createAssets = async (itemId, url) => {
   try {
-    const imagesObj = urls.map((url) => ({ item_id: itemId, url }));
-    const images = await assets.bulkCreate(imagesObj, { transaction: t });
-    await t.commit();
+    const images = await assets.create({ item_id: itemId, url: url });
     return images;
   } catch (error) {
-    t.rollback();
     throw error;
   }
 };
@@ -114,6 +128,7 @@ exports.getTopItem = async () => {
           model: assets,
           key: "item_id",
           attributes: [],
+          order: [["created_at", "DESC"]],
           required: false,
         },
         {
@@ -129,6 +144,33 @@ exports.getTopItem = async () => {
     return result;
   } catch (error) {
     console.log(error);
+    throw error;
+  }
+};
+
+exports.getAllCategoryItems = async () => {
+  try {
+    const result = await category_item.findAll({
+      attributes: [
+        "id",
+        [db.Sequelize.col("category.name"), "category_name"],
+        "name",
+        "description",
+        "price",
+        "is_available",
+      ],
+      include: [
+        {
+          model: category,
+          key: "category_id",
+          attributes: [],
+          required: true,
+        },
+      ],
+      order: [["id", "ASC"]],
+    });
+    return result;
+  } catch (error) {
     throw error;
   }
 };
