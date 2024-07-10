@@ -14,11 +14,11 @@ router.route("/").post(auth, checkPermission(["ADMIN.WRITE"]), createCategory);
 
 router
   .route("/")
-  .get(auth, checkPermission(["ADMIN.READ", "USER.READ"]), getAllCategories);
+  .get(getAllCategories);
 
 router
   .route("/:id")
-  .get(auth, checkPermission(["ADMIN.READ", "USER.READ"]), getCategoryById);
+  .get(getCategoryById);
 
 router.route("/:id").put(auth, checkPermission(["ADMIN.EDIT"]), updateCategory);
 

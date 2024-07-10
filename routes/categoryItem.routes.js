@@ -29,8 +29,6 @@ router
 router
   .route("/category/:categoryId")
   .get(
-    auth,
-    checkPermission(["ADMIN.READ", "USER.READ"]),
     getAllCategoryItemsByCategory
   );
 
@@ -38,7 +36,7 @@ router.route("/topItem").get(getTopItem);
 
 router
   .route("/:id")
-  .get(auth, checkPermission(["ADMIN.READ", "USER.READ"]), getCategoryItemById);
+  .get(getCategoryItemById);
 
 router
   .route("/:id")
