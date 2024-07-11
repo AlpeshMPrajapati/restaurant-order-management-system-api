@@ -5,11 +5,13 @@ const categoryRouter = require("./category.routes");
 const categoryItemRoutes = require("./categoryItem.routes");
 const orderRouter = require("./order.routes");
 const tableRouter = require("./table.routes");
+const dashboardRouter = require("./dashboard.routes");
 
 router.use("/", authRouter);
 router.use("/categories", categoryRouter);
 router.use("/category-items", categoryItemRoutes);
 router.use("/orders", orderRouter);
 router.use("/tables", tableRouter);
+router.use("/dashboard", dashboardRouter);
 
 module.exports = router;
