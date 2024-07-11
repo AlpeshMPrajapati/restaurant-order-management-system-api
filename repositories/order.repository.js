@@ -1,5 +1,4 @@
 const db = require("../models/index");
-const { Op, fn, col } = require('sequelize');
 const { order, order_item } = db;
 
 exports.createOrder = async (orderDetails, orderItems) => {
@@ -96,29 +95,6 @@ exports.getAllOrders = async () => {
     });
     return orders;
   } catch (error) {
-    throw error;
-  }
-};
-
-exports.getOrderCountByMonth = async () => {
-  try {
-    const results = await order.findAll({
-      attributes: [
-        [fn("DATE_FORMAT", col("created_at"), "%Y-%m"), "month"],
-        [fn("COUNT", col("id")), "order_count"],
-      ],
-      group: [fn("DATE_FORMAT", col("created_at"), "%Y-%m")],
-      order: [[fn("DATE_FORMAT", col("created_at"), "%Y-%m"), "ASC"]],
-    });
-console.log(results)
-    const formattedResults = results.map((result) => ({
-      month: result.dataValues.month,
-      order_count: result.dataValues.order_count,
-    }));
-
-    return formattedResults;
-  } catch (error) {
-    console.error("Error fetching month-wise order count:", error);
     throw error;
   }
 };

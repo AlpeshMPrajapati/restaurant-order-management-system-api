@@ -1,5 +1,5 @@
 const db = require("../models/index");
-const { category, category_item, assets, like } = db;
+const { category, category_item, assets, like, type } = db;
 
 exports.getCategoryItemById = async (id) => {
   const t = await db.sequelize.transaction();
@@ -166,11 +166,17 @@ exports.getAllCategoryItems = async () => {
           attributes: [],
           required: true,
         },
+        {
+          model: type,
+          as:"types"
+        },
       ],
       order: [["id", "ASC"]],
     });
+
     return result;
   } catch (error) {
     throw error;
   }
 };
+

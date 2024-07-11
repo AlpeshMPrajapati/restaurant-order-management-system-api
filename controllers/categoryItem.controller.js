@@ -140,3 +140,11 @@ exports.getAllCategoryItems = asyncHandler(async (req, res) => {
     new ApiResponse(200, categoryItems, "Category Items retrieved successfully")
   );
 });
+
+exports.getAllCategoryItems = asyncHandler(async (req, res) => {
+  const categoryItems = await getAllCategoryItems();
+
+  return res.json(
+    new ApiResponse(200, categoryItems, "Category Items retrieved successfully")
+  );
+});

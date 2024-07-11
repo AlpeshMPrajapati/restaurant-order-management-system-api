@@ -7,7 +7,8 @@ const {
   updateOrder,
   deleteOrder,
   getAllOrders,
-  getOrderCountByMonth
+  getOrderCountByMonth,
+  getTrendingItem
 } = require("../repositories/order.repository");
 
 // Create Order
@@ -88,8 +89,3 @@ exports.deleteOrder = asyncHandler(async (req, res) => {
   return res.json(new ApiResponse(200, null, "Order deleted successfully"));
 });
 
-exports.getOrderCountByMonth = asyncHandler(async(req,res)=>{
-  const data = await getOrderCountByMonth();
-  console.log(data);
-  return res.json(new ApiResponse(200, data, "Order Count By Month"));
-})
