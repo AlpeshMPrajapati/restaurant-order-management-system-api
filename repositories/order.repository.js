@@ -92,6 +92,7 @@ exports.getAllOrders = async () => {
   try {
     const orders = await order.findAll({
       include: [order_item],
+      order:[["created_at","DESC"]]
     });
     return orders;
   } catch (error) {
