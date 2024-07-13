@@ -11,6 +11,7 @@ const {
   updateOrder,
   deleteOrder,
   getAllOrders,
+  getOrdersOfUser,
 } = require("../controllers/order.controller");
 const { auth } = require("../middlewares/auth.middleware");
 const { checkPermission } = require("../middlewares/permission.middleware");
@@ -42,5 +43,7 @@ router
 router
   .route("/:id")
   .delete(auth, checkPermission(["USER.DELETE", "ADMIN.DELETE"]), deleteOrder);
+
+router.route("/user/:id").get(auth,checkPermission(["USER.READ"]),getOrdersOfUser) 
 
 module.exports = router;

@@ -1,5 +1,5 @@
 const db = require("../models/index");
-const { order, order_item } = db;
+const { order, order_item, table, category_item, type } = db;
 
 exports.createOrder = async (orderDetails, orderItems) => {
   const t = await db.sequelize.transaction();
@@ -21,11 +21,27 @@ exports.createOrder = async (orderDetails, orderItems) => {
 exports.getOrderById = async (id) => {
   try {
     const res = await order.findByPk(id, {
-      include: [order_item],
+      include: [
+        {
+          model: order_item,
+          include: [
+            {
+              model: category_item,
+            },
+            {
+              model: type,
+            },
+          ],
+        },
+        {
+          model: table,
+        },
+      ],
     });
 
     return res;
   } catch (error) {
+    console.error("Error fetching order:", error);
     throw error;
   }
 };
@@ -92,8 +108,22 @@ exports.getAllOrders = async () => {
   try {
     const orders = await order.findAll({
       include: [order_item],
-      order:[["created_at","DESC"]]
+      order: [["created_at", "DESC"]],
     });
+    return orders;
+  } catch (error) {
+    throw error;
+  }
+};
+
+exports.getOrdersByUser = async (userId) => {
+  try {
+    const orders = await order.findAll({
+      include: [order_item],
+      where: { user_id: userId },
+      order: [["created_at", "DESC"]],
+    });
+    console.log(orders);
     return orders;
   } catch (error) {
     throw error;
