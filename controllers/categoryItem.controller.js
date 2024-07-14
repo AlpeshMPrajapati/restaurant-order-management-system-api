@@ -128,6 +128,7 @@ exports.deleteCategoryItem = asyncHandler(async (req, res) => {
 
 exports.getTopItem = asyncHandler(async (req, res) => {
   const topItem = await getTopItem();
+
   return res.json(
     new ApiResponse(200, topItem, "Top Item retrieved successfully")
   );
