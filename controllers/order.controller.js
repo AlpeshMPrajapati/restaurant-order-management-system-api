@@ -8,7 +8,8 @@ const {
   deleteOrder,
   getAllOrders,
   getOrderCountByMonth,
-  getTrendingItem
+  getTrendingItem,
+  getOrdersByUser
 } = require("../repositories/order.repository");
 
 // Create Order
@@ -54,8 +55,11 @@ exports.getOrderById = asyncHandler(async (req, res) => {
 // Update Order
 exports.updateOrder = asyncHandler(async (req, res) => {
   const id = req.params.id;
-  const { total, status, completeTime, orderItems } = req.body;
+  const { status, orderItems } = req.body;
 
+  const completeTime = status === "1" ? new Date() : null;
+  const total = orderItems.reduce((acc, item) => acc + item.quantity * item.price, 0);
+  console.log(total, completeTime, orderItems, status)
   const updatedOrder = await updateOrder(
     id,
     {
@@ -89,3 +93,10 @@ exports.deleteOrder = asyncHandler(async (req, res) => {
   return res.json(new ApiResponse(200, null, "Order deleted successfully"));
 });
 
+exports.getOrdersOfUser = asyncHandler(async(req,res)=>{
+  const userId = req.params.id;
+  const orders = await getOrdersByUser(userId);
+  return res.json(
+    new ApiResponse(200, orders, "Orders retrieved successfully")
+  );
+})

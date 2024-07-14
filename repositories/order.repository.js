@@ -1,5 +1,5 @@
 const db = require("../models/index");
-const { order, order_item } = db;
+const { order, order_item, table, category_item, type } = db;
 
 exports.createOrder = async (orderDetails, orderItems) => {
   const t = await db.sequelize.transaction();
@@ -21,18 +21,34 @@ exports.createOrder = async (orderDetails, orderItems) => {
 exports.getOrderById = async (id) => {
   try {
     const res = await order.findByPk(id, {
-      include: [order_item],
+      include: [
+        {
+          model: order_item,
+          include: [
+            {
+              model: category_item,
+            },
+            {
+              model: type,
+            },
+          ],
+        },
+        {
+          model: table,
+        },
+      ],
     });
 
     return res;
   } catch (error) {
+    console.error("Error fetching order:", error);
     throw error;
   }
 };
 
 exports.updateOrder = async (id, updateDetails, newOrderItems) => {
   const t = await db.sequelize.transaction();
-  console.log(id);
+
   try {
     const updatedOrder = await order.update(updateDetails, {
       where: { id },
@@ -51,16 +67,26 @@ exports.updateOrder = async (id, updateDetails, newOrderItems) => {
       });
 
       const existingOrderItemsId = existingOrderItems.map((item) => item.id);
+      const newOrderItemsId = newOrderItems.map((item) => Number(item.id));
 
+      // Delete order items that are not in the newOrderItems array
+      for (const item of existingOrderItems) {
+        if (!newOrderItemsId.includes(item.id)) {
+          await order_item.destroy({
+            where: { id: item.id },
+            transaction: t,
+          });
+        }
+      }
+
+      // Insert or update order items
       for (const item of newOrderItems) {
-        // update order Item
-        if (existingOrderItemsId.includes(item.item_id)) {
+        if (existingOrderItemsId.includes(Number(item.id))) {
           await order_item.update(item, {
-            where: { id: item.item_id },
+            where: { id: item.id },
             transaction: t,
           });
         } else {
-          // insert new Order item
           item.order_id = id;
           await order_item.create(item, {
             transaction: t,
@@ -77,6 +103,7 @@ exports.updateOrder = async (id, updateDetails, newOrderItems) => {
   }
 };
 
+
 exports.deleteOrder = async (id) => {
   try {
     const deleted = await order.destroy({
@@ -92,8 +119,22 @@ exports.getAllOrders = async () => {
   try {
     const orders = await order.findAll({
       include: [order_item],
-      order:[["created_at","DESC"]]
+      order: [["created_at", "DESC"]],
     });
+    return orders;
+  } catch (error) {
+    throw error;
+  }
+};
+
+exports.getOrdersByUser = async (userId) => {
+  try {
+    const orders = await order.findAll({
+      include: [order_item],
+      where: { user_id: userId },
+      order: [["created_at", "DESC"]],
+    });
+    console.log(orders);
     return orders;
   } catch (error) {
     throw error;
