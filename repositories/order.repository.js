@@ -48,7 +48,7 @@ exports.getOrderById = async (id) => {
 
 exports.updateOrder = async (id, updateDetails, newOrderItems) => {
   const t = await db.sequelize.transaction();
-  console.log(id);
+
   try {
     const updatedOrder = await order.update(updateDetails, {
       where: { id },
@@ -67,16 +67,26 @@ exports.updateOrder = async (id, updateDetails, newOrderItems) => {
       });
 
       const existingOrderItemsId = existingOrderItems.map((item) => item.id);
+      const newOrderItemsId = newOrderItems.map((item) => Number(item.id));
 
+      // Delete order items that are not in the newOrderItems array
+      for (const item of existingOrderItems) {
+        if (!newOrderItemsId.includes(item.id)) {
+          await order_item.destroy({
+            where: { id: item.id },
+            transaction: t,
+          });
+        }
+      }
+
+      // Insert or update order items
       for (const item of newOrderItems) {
-        // update order Item
-        if (existingOrderItemsId.includes(item.item_id)) {
+        if (existingOrderItemsId.includes(Number(item.id))) {
           await order_item.update(item, {
-            where: { id: item.item_id },
+            where: { id: item.id },
             transaction: t,
           });
         } else {
-          // insert new Order item
           item.order_id = id;
           await order_item.create(item, {
             transaction: t,
@@ -92,6 +102,7 @@ exports.updateOrder = async (id, updateDetails, newOrderItems) => {
     throw error;
   }
 };
+
 
 exports.deleteOrder = async (id) => {
   try {
