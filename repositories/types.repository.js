@@ -83,3 +83,34 @@ exports.updateCategoryTypes = async (itemId, types) => {
     throw error;
   }
 };
+
+exports.createType = async (newType) => {
+  try {
+    const res = await type.create({
+      type: newType,
+    });
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};
+
+exports.getTypeById = async (id) => {
+  try {
+    const res = await type.findOne({
+      where: { id: id },
+    });
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};
+
+exports.updateType = async (id, detail) => {
+  try {
+    const res = await type.update({ type: detail }, { where: { id: id } });
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};
