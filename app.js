@@ -55,9 +55,8 @@ io.on("connection", (socket) => {
 
     const users = await db.user.findAll({where:{role_id:[2,3]}});
 
-    users.forEach(async(user)=>{
-      console.log(user.id)
-      socket.emit(`notificatin-${user.role_id}`, {
+    users.forEach((user)=>{
+      socket.emit(`notification-${user.role_id}`, {
         message: `New order #${order.id} has been placed`,
       });
     })

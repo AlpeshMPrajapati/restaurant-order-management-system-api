@@ -12,6 +12,7 @@ module.exports = (sequelize, DataTypes) => {
       assets.belongsTo(models.category_item, {
         foreignKey: "item_id",
       });
+      assets.hasMany(models.order_item, { as:"assets" });
     }
   }
   assets.init(

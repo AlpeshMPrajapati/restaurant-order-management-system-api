@@ -14,6 +14,11 @@ module.exports = (sequelize, DataTypes) => {
       order_item.belongsTo(models.category_item, { foreignKey: "item_id" });
       // define association between order_item and type
       order_item.belongsTo(models.type, { foreignKey: "type_id" });
+      // define association between order_item and assets
+      order_item.belongsTo(models.assets, {
+        foreignKey: "item_id",
+        as: "assets",
+      });
     }
   }
   order_item.init(
