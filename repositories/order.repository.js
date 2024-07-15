@@ -1,5 +1,5 @@
 const db = require("../models/index");
-const { order, order_item, table, category_item, type } = db;
+const { order, order_item, table, category_item, type, assets } = db;
 
 exports.createOrder = async (orderDetails, orderItems) => {
   const t = await db.sequelize.transaction();
@@ -24,6 +24,14 @@ exports.getOrderById = async (id) => {
       include: [
         {
           model: order_item,
+          attributes: [
+            "id",
+            "order_id",
+            "item_id",
+            "type_id",
+            "quantity",
+            "price",
+          ],
           include: [
             {
               model: category_item,
@@ -103,7 +111,6 @@ exports.updateOrder = async (id, updateDetails, newOrderItems) => {
   }
 };
 
-
 exports.deleteOrder = async (id) => {
   try {
     const deleted = await order.destroy({
@@ -118,9 +125,32 @@ exports.deleteOrder = async (id) => {
 exports.getAllOrders = async () => {
   try {
     const orders = await order.findAll({
-      include: [order_item],
+      attributes: [
+        "id",
+        "status",
+        "total",
+        "table_id",
+        "user_id",
+        "start_time",
+        "complete_time",
+        "created_at",
+      ],
+      include: [
+        {
+          model: order_item,
+          attributes: [
+            "id",
+            "order_id",
+            "item_id",
+            "type_id",
+            "quantity",
+            "price",
+          ],
+        },
+      ],
       order: [["created_at", "DESC"]],
     });
+
     return orders;
   } catch (error) {
     throw error;
@@ -130,7 +160,19 @@ exports.getAllOrders = async () => {
 exports.getOrdersByUser = async (userId) => {
   try {
     const orders = await order.findAll({
-      include: [order_item],
+      include: [
+        {
+          model: order_item,
+          attributes: [
+            "id",
+            "order_id",
+            "item_id",
+            "type_id",
+            "quantity",
+            "price",
+          ],
+        },
+      ],
       where: { user_id: userId },
       order: [["created_at", "DESC"]],
     });

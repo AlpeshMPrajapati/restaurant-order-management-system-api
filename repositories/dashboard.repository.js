@@ -74,11 +74,9 @@ exports.getMonthlyRevenue = async () => {
           ),
           "month",
         ],
-        [
-          db.Sequelize.fn("sum", db.Sequelize.col("total")),
-          "total_amount",
-        ],
+        [db.Sequelize.fn("sum", db.Sequelize.col("total")), "total_amount"],
       ],
+      where: { status: 1 },
       group: ["month"],
       order: [[db.Sequelize.literal("month"), "ASC"]],
     });

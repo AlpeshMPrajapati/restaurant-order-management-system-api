@@ -1,5 +1,13 @@
 const db = require("../models/index");
-const { category, category_item, assets, like, type } = db;
+const {
+  category,
+  category_item,
+  assets,
+  item_has_type,
+  type,
+  order_item,
+  order,
+} = db;
 
 exports.getCategoryItemById = async (id) => {
   const t = await db.sequelize.transaction();
@@ -14,7 +22,7 @@ exports.getCategoryItemById = async (id) => {
           "price",
           "is_available",
           [db.Sequelize.col("category.name"), "category_name"],
-          [db.Sequelize.literal("COUNT(likes.id)"), "likeCount"],
+          [db.Sequelize.col("assets.url"), "url"],
         ],
         include: [
           {
@@ -23,28 +31,23 @@ exports.getCategoryItemById = async (id) => {
             as: "category",
           },
           {
-            model: like,
+            model: assets,
             attributes: [],
-            as: "likes",
+            order: [["created_at", "DESC"]],
+          },
+          {
+            model: type,
+            as: "types",
           },
         ],
-        group: ["id", "likes.item_id"],
       },
       { transaction: t }
     );
 
-    const asset = await assets.findOne(
-      {
-        where: { item_id: id },
-        attributes: ["id", "url"],
-        order: [["created_at", "DESC"]],
-      },
-      { transaction: t }
-    );
-
+    console.log(menuItem);
     await t.commit();
 
-    return { menuItem, asset };
+    return menuItem;
   } catch (error) {
     await t.rollback();
     throw error;
@@ -112,38 +115,51 @@ exports.createAssets = async (itemId, url) => {
 
 exports.getTopItem = async () => {
   try {
-    const result = await category_item.findAll({
+    const topItems = await order_item.findAll({
       attributes: [
-        "id",
-        "category_id",
-        "name",
-        "description",
-        "price",
-        "is_available",
-        [db.Sequelize.literal("COUNT(likes.id)"), "likeCount"],
-        [db.Sequelize.literal("assets.url"), "url"],
+        "item_id",
+        [
+          db.Sequelize.fn("SUM", db.Sequelize.col("quantity")),
+          "total_quantity",
+        ],
       ],
+      group: ["item_id"],
+      order: [[db.Sequelize.literal("total_quantity"), "DESC"]],
       include: [
         {
-          model: assets,
-          key: "item_id",
-          attributes: [],
-          order: [["created_at", "DESC"]],
-          required: false,
+          model: category_item,
+          attributes: [
+            "name",
+            "price",
+            "is_available",
+            "category_id",
+            "description",
+          ],
+          required: true,
         },
         {
-          model: like,
-          key: "item_id",
-          attributes: [],
-          required: false,
+          model: assets,
+          as: "assets",
+          attributes: ["url"],
+          order: [["created_at", "DESC"]],
         },
       ],
-      group: ["id", "likes.item_id", "assets.url"],
-      order: [["likeCount", "DESC"]],
+      limit: 5,
     });
-    return result;
+
+    const items = topItems.map((item) => ({
+      id: item.dataValues.item_id,
+      name: item.dataValues.category_item.name,
+      price: item.dataValues.category_item.price,
+      description: item.dataValues.category_item.description,
+      is_available: item.dataValues.category_item.is_available,
+      category_id: item.dataValues.category_item.category_id,
+      total_quantity: item.dataValues.total_quantity,
+      url: item.dataValues.assets.url,
+    }));
+
+    return items;
   } catch (error) {
-    console.log(error);
     throw error;
   }
 };
@@ -168,7 +184,7 @@ exports.getAllCategoryItems = async () => {
         },
         {
           model: type,
-          as:"types"
+          as: "types",
         },
       ],
       order: [["id", "ASC"]],
@@ -179,4 +195,3 @@ exports.getAllCategoryItems = async () => {
     throw error;
   }
 };
-

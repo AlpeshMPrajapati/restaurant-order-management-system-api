@@ -38,7 +38,7 @@ io.on("connection", (socket) => {
     const startTime = new Date(order.start_time);
     const currentTime = new Date();
     const diffInMinutes = (currentTime - startTime) / (1000 * 60);
-    console.log(diffInMinutes)
+    console.log(diffInMinutes);
     if (diffInMinutes <= 5) {
       socket.emit("permission", { allowed: true });
     } else {
@@ -49,19 +49,31 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("send_notification_to_restaurant",async(id)=>{
-    console.log("Alpesh : ",id)
+  socket.on("send_notification_to_restaurant", async (id) => {
+    console.log("Alpesh : ", id);
     const order = await db.order.findByPk(id);
 
-    const users = await db.user.findAll({where:{role_id:[2,3]}});
+    const update = async () => {
+      await db.table.update(
+        { is_available: true },
+        { where: { id: order.dataValues.table_id } }
+      );
+    };
 
-    users.forEach(async(user)=>{
-      console.log(user.id)
-      socket.emit(`notificatin-${user.role_id}`, {
+    setTimeout(() => {
+      update();
+      socket.emit("fetchTables");
+    }, 1800000);
+
+    const users = await db.user.findAll({ where: { role_id: [2, 3] } });
+
+    users.forEach((user) => {
+      socket.emit(`notification-${user.dataValues.role_id}`, {
+        user: user.dataValues.role_id,
         message: `New order #${order.id} has been placed`,
       });
-    })
-  })
+    });
+  });
 
   socket.emit("message", "hello connected");
 
