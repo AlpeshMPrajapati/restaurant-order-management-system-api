@@ -130,6 +130,7 @@ exports.getAllOrders = async () => {
         "status",
         "total",
         "table_id",
+        "user_id",
         "start_time",
         "complete_time",
         "created_at",

@@ -7,10 +7,9 @@ const {
   updateOrder,
   deleteOrder,
   getAllOrders,
-  getOrderCountByMonth,
-  getTrendingItem,
-  getOrdersByUser
+  getOrdersByUser,
 } = require("../repositories/order.repository");
+const db = require("../models");
 
 // Create Order
 exports.createOrder = asyncHandler(async (req, res) => {
@@ -24,6 +23,11 @@ exports.createOrder = asyncHandler(async (req, res) => {
       start_time: new Date(),
     },
     orderItems
+  );
+
+  const tableReserved = await db.table.update(
+    { is_available: false },
+    { where: { id: tableId } }
   );
 
   return res
@@ -57,28 +61,28 @@ exports.updateOrder = asyncHandler(async (req, res) => {
   const id = req.params.id;
   const { status, orderItems } = req.body;
 
+  let data = { status };
   const completeTime = status === "1" ? new Date() : null;
-  const total = orderItems.reduce((acc, item) => acc + item.quantity * item.price, 0);
-  console.log(total, completeTime, orderItems, status)
-  const updatedOrder = await updateOrder(
-    id,
-    {
-      total,
-      status,
-      complete_time: completeTime,
-    },
-    orderItems
-  );
+
+  if (orderItems && orderItems.length) {
+    const total = orderItems.reduce(
+      (acc, item) => acc + item.quantity * item.price,
+      0
+    );
+    data.total = total;
+  }
+
+  data.complete_time = completeTime;
+
+  const updatedOrder = await updateOrder(id, data, orderItems);
 
   if (!updatedOrder) {
     throw new ApiError(404, "Order not found");
   }
 
-  const updated = await getOrderById(id)
+  const updated = await getOrderById(id);
 
-  return res.json(
-    new ApiResponse(200, updated, "Order updated successfully")
-  );
+  return res.json(new ApiResponse(200, updated, "Order updated successfully"));
 });
 
 // Delete Order
@@ -93,10 +97,10 @@ exports.deleteOrder = asyncHandler(async (req, res) => {
   return res.json(new ApiResponse(200, null, "Order deleted successfully"));
 });
 
-exports.getOrdersOfUser = asyncHandler(async(req,res)=>{
+exports.getOrdersOfUser = asyncHandler(async (req, res) => {
   const userId = req.params.id;
   const orders = await getOrdersByUser(userId);
   return res.json(
     new ApiResponse(200, orders, "Orders retrieved successfully")
   );
-})
+});
