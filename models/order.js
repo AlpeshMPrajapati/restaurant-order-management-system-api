@@ -14,6 +14,8 @@ module.exports = (sequelize, DataTypes) => {
       order.belongsTo(models.user, { foreignKey: "user_id" });
       // define association between order and table
       order.belongsTo(models.table, { foreignKey: "table_id" });
+      // define association between order and notification
+      order.hasMany(models.notification, { foreignKey: "order_id" });
     }
   }
   order.init(

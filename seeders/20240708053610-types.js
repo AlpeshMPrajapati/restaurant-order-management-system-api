@@ -16,6 +16,31 @@ module.exports = {
           created_at: new Date(),
           updated_at: new Date(),
         },
+        {
+          type: "cold",
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
+        {
+          type: "with ice",
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
+        {
+          type: "veg",
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
+        {
+          type: "non-veg",
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
+        {
+          type: "vegan",
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
       ],
       {}
     );

@@ -2,20 +2,12 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable("likes", {
+    await queryInterface.createTable("notifications", {
       id: {
         allowNull: false,
         autoIncrement: true,
         primaryKey: true,
         type: Sequelize.INTEGER,
-      },
-      item_id: {
-        type: Sequelize.INTEGER,
-        allowNull: false,
-        references: {
-          model: "category_items",
-          key: "id",
-        },
       },
       user_id: {
         type: Sequelize.INTEGER,
@@ -25,6 +17,25 @@ module.exports = {
           key: "id",
         },
       },
+      order_id: {
+        type: Sequelize.INTEGER,
+        references: {
+          model: "orders",
+          key: "id",
+        },
+      },
+      message: {
+        type: Sequelize.TEXT,
+        allowNull: false,
+      },
+      type: {
+        type: Sequelize.TINYINT,
+        allowNull: false,
+      },
+      read: {
+        type: Sequelize.BOOLEAN,
+        defaultValue: false,
+      },
       created_at: {
         allowNull: false,
         type: Sequelize.DATE,
@@ -33,12 +44,12 @@ module.exports = {
         allowNull: false,
         type: Sequelize.DATE,
       },
-      deleted_at:{
-        type:Sequelize.DATE
-      }
+      deleted_at: {
+        type: Sequelize.DATE,
+      },
     });
   },
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable("likes");
+    await queryInterface.dropTable("notifications");
   },
 };

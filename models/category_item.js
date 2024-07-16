@@ -16,7 +16,6 @@ module.exports = (sequelize, DataTypes) => {
         as: "types",
         foreignKey: "item_id",
       });
-      category_item.hasMany(models.like, { foreignKey: "item_id" });
     }
   }
   category_item.init(

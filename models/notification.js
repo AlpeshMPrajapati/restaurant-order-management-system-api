@@ -1,26 +1,24 @@
 "use strict";
 const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
-  class like extends Model {
+  class notification extends Model {
     /**
      * Helper method for defining associations.
      * This method is not a part of Sequelize lifecycle.
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      like.belongsTo(models.category_item, { foreignKey: "item_id" });
-      like.belongsTo(models.user, { foreignKey: "user_id" });
+      notification.belongsTo(models.user, { foreignKey: "user_id" });
+      notification.belongsTo(models.order, { foreignKey: "order_id" });
     }
   }
-  like.init(
+  notification.init(
     {
-      item_id: {
-        type: DataTypes.INTEGER,
+      id: {
         allowNull: false,
-        references: {
-          model: "category_items",
-          key: "id",
-        },
+        autoIncrement: true,
+        primaryKey: true,
+        type: DataTypes.INTEGER,
       },
       user_id: {
         type: DataTypes.INTEGER,
@@ -29,6 +27,25 @@ module.exports = (sequelize, DataTypes) => {
           model: "users",
           key: "id",
         },
+      },
+      order_id: {
+        type: DataTypes.INTEGER,
+        references: {
+          model: "orders",
+          key: "id",
+        },
+      },
+      message: {
+        type: DataTypes.TEXT,
+        allowNull: false,
+      },
+      type: {
+        type: DataTypes.TINYINT,
+        allowNull: false,
+      },
+      read: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
       },
       created_at: {
         allowNull: false,
@@ -44,7 +61,7 @@ module.exports = (sequelize, DataTypes) => {
     },
     {
       sequelize,
-      modelName: "like",
+      modelName: "notification",
       paranoid: true,
       underscored: true,
       createdAt: "created_at",
@@ -52,5 +69,5 @@ module.exports = (sequelize, DataTypes) => {
       deletedAt: "deleted_at",
     }
   );
-  return like;
+  return notification;
 };
