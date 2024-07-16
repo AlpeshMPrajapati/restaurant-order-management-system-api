@@ -11,12 +11,14 @@ const {
   getTopItem,
   getAllCategoryItems,
   getTrendingItem,
+  getInitialTopItem,
 } = require("../repositories/categoryItem.repository");
 const { uploadImageToCloudinary } = require("../services/cloudinary.service");
 const {
   createCategoryTypes,
   updateCategoryTypes,
 } = require("../repositories/types.repository");
+const { getAllCategories } = require("../repositories/category.repository");
 
 // Create Menu Item
 exports.createCategoryItem = asyncHandler(async (req, res) => {
@@ -148,6 +150,20 @@ exports.deleteCategoryItem = asyncHandler(async (req, res) => {
 
 exports.getTopItem = asyncHandler(async (req, res) => {
   const topItem = await getTopItem();
+
+  if (!topItem) {
+    throw new ApiError(404, "Top item not found");
+  }
+
+  if(!topItem.length){
+    const items = await getInitialTopItem();
+    console.log(items)
+    return res.json(
+      new ApiResponse(200, items, "Top Item retrieved successfully")
+    );
+
+
+  }
 
   return res.json(
     new ApiResponse(200, topItem, "Top Item retrieved successfully")

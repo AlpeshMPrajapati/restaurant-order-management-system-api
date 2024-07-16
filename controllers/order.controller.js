@@ -88,6 +88,14 @@ exports.updateOrder = asyncHandler(async (req, res) => {
 // Delete Order
 exports.deleteOrder = asyncHandler(async (req, res) => {
   const id = req.params.id;
+  const order = await getOrderById(id);
+  if (!order) {
+    throw new ApiError(404, "Order not found");
+  }
+  const tableReserved = await db.table.update(
+    { is_available: true },
+    { where: { id: order.table_id } }
+  );
   const deleted = await deleteOrder(id);
 
   if (!deleted) {

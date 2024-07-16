@@ -8,7 +8,7 @@ exports.createOrderSchema = z.object({
     .array(
       z.object({
         item_id: z.number().int({ required_error: "Item ID is required" }),
-        type_id: z.number().int({ required_error: "Type ID is required" }),
+        type_id: z.number({required_error:"Type ID is required"}).int({ required_error: "Type ID is required" }).nullable(),
         quantity: z.number().int().min(1, "Quantity must be at least 1"),
         price: z.number().int({ required_error: "Price is required" }),
       })

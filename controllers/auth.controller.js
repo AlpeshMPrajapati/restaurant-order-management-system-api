@@ -58,6 +58,7 @@ exports.registerUser = asyncHandler(async (req, res) => {
     phone_no: phoneNo,
     address: address,
     activation_key: activationKey,
+    is_active:1
   });
 
   user.profile = avatar.secure_url;

@@ -41,7 +41,6 @@ module.exports = (sequelize, DataTypes) => {
       },
       type_id: {
         type: DataTypes.INTEGER,
-        allowNull: false,
         references: {
           model: "types",
           key: "id",

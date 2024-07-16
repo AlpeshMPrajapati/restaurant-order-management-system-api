@@ -1,48 +1,36 @@
 const db = require("../models/index");
 const { getTypesByCategoryId } = require("./types.repository");
-const {
-  category,
-  category_item,
-  assets,
-  type,
-  order_item,
-  order,
-} = db;
+const { category, category_item, assets, type, order_item, order } = db;
 
 exports.getCategoryItemById = async (id) => {
   try {
-    const menuItem = await category_item.findByPk(
-      id,
-      {
-        attributes: [
-          "id",
-          "name",
-          "description",
-          "price",
-          "is_available",
-          [db.Sequelize.col("category.name"), "category_name"],
-          [db.Sequelize.col("assets.url"), "url"],
-        ],
-        include: [
-          {
-            model: category,
-            attributes: [],
-            as: "category",
-          },
-          {
-            model: assets,
-            attributes: [],
-            order: [["created_at", "DESC"]],
-          },
-          {
-            model: type,
-            as: "types",
-          },
-        ],
-      }
-    );
-
-    console.log(menuItem);
+    const menuItem = await category_item.findByPk(id, {
+      attributes: [
+        "id",
+        "name",
+        "description",
+        "price",
+        "is_available",
+        [db.Sequelize.col("category.name"), "category_name"],
+        [db.Sequelize.col("assets.url"), "url"],
+      ],
+      include: [
+        {
+          model: category,
+          attributes: [],
+          as: "category",
+        },
+        {
+          model: assets,
+          attributes: [],
+          order: [["created_at", "DESC"]],
+        },
+        {
+          model: type,
+          as: "types",
+        },
+      ],
+    });
 
     return menuItem;
   } catch (error) {
@@ -156,9 +144,56 @@ exports.getTopItem = async () => {
           category_id: item.dataValues.category_item.category_id,
           total_quantity: item.dataValues.total_quantity,
           url: item.dataValues.assets.url,
-          types : types.types
+          types: types.types,
         };
       })
+    );
+
+    return items;
+  } catch (error) {
+    throw error;
+  }
+};
+
+exports.getInitialTopItem = async () => {
+  try {
+    const topItems = await category_item.findAll({
+      attributes: [
+        "id",
+        "name",
+        "price",
+        "is_available",
+        "category_id",
+        "description",
+      ],
+      include: [
+        {
+          model: assets,
+          as: "assets",
+          attributes: ["url"],
+          order: [["created_at", "DESC"]],
+        },
+        {
+          model: type,
+          as: "types",
+        },
+      ],
+      limit: 5,
+    });
+    const items = await Promise.all(
+      topItems.map(async (item) => ({
+        id: item.dataValues.id,
+        name: item.dataValues.name,
+        price: item.dataValues.price,
+        description: item.dataValues.description,
+        is_available: item.dataValues.is_available,
+        category_id: item.dataValues.category_id,
+        url: item.dataValues.assets[0].url,
+        types: item.dataValues.types.map((type) => ({
+          id: type.id,
+          type: type.type,
+        })),
+      }))
     );
 
     return items;
