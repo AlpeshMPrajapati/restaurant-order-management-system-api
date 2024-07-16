@@ -49,6 +49,12 @@ exports.updateType = asyncHandler(async (req, res) => {
   if (!data) {
     throw new ApiError(404, "Type not found");
   }
-  const updatedType = await updateType(id, type);
+  const updated = await updateType(id, type);
+  if (!updated) {
+    throw new ApiError(404, "Type not found");
+  }
+
+  const updatedType = await getTypeById(id);
+
   return res.json(new ApiResponse(200, updatedType, "Type Updated"));
 });

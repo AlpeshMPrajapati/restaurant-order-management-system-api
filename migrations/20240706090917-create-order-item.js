@@ -27,7 +27,6 @@ module.exports = {
       },
       type_id: {
         type: Sequelize.INTEGER,
-        allowNull: false,
         references: {
           model: "types",
           key: "id",

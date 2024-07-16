@@ -8,6 +8,12 @@ const { cloudinaryConnect } = require("./config/cloudinary");
 const PORT = process.env.PORT || 8000;
 const { Server } = require("socket.io");
 const db = require("./models");
+const { Op } = require("sequelize");
+const { getOrderById } = require("./repositories/order.repository");
+const { updateTable } = require("./repositories/table.repository");
+const {
+  createNotification,
+} = require("./repositories/notification.repository");
 
 const server = app.listen(PORT, () => {
   console.log("=================================");
@@ -25,7 +31,7 @@ io.on("connection", (socket) => {
   let fullURL = `${time} : SOCKET :  ${url} \n`;
 
   socket.on("check_permission", async (orderId) => {
-    const order = await db.order.findByPk(orderId);
+    const order = await getOrderById(orderId);
 
     if (!order) {
       socket.emit("permission", {
@@ -38,7 +44,7 @@ io.on("connection", (socket) => {
     const startTime = new Date(order.start_time);
     const currentTime = new Date();
     const diffInMinutes = (currentTime - startTime) / (1000 * 60);
-    console.log(diffInMinutes);
+
     if (diffInMinutes <= 5) {
       socket.emit("permission", { allowed: true });
     } else {
@@ -50,29 +56,46 @@ io.on("connection", (socket) => {
   });
 
   socket.on("send_notification_to_restaurant", async (id) => {
-    console.log("Alpesh : ", id);
-    const order = await db.order.findByPk(id);
+    const order = await getOrderById(id);
+
+    const users = await db.user.findAll({
+      where: { role_id: { [Op.in]: [2, 3] } },
+    });
+
+    const notifications = await Promise.all(
+      users.map(async (user) => {
+        const notification = await createNotification({
+          sender_id: order.dataValues.user_id,
+          reciever_id: user.dataValues.id,
+          order_id: order.dataValues.id,
+          message: `New order #${order.id} has been placed`,
+          type: 0,
+        });
+        return notification;
+      })
+    );
 
     const update = async () => {
-      await db.table.update(
-        { is_available: true },
-        { where: { id: order.dataValues.table_id } }
-      );
+      await updateTable(order.dataValues.table_id, { is_available: true });
     };
 
     setTimeout(() => {
       update();
-      socket.emit("fetchTables");
+      socket.broadcast.emit("fetchTables");
     }, 1800000);
 
-    const users = await db.user.findAll({ where: { role_id: [2, 3] } });
-
-    users.forEach((user) => {
-      socket.emit(`notification-${user.dataValues.role_id}`, {
-        user: user.dataValues.role_id,
-        message: `New order #${order.id} has been placed`,
+    notifications.forEach((notification) => {
+      socket.broadcast.emit(`notification-${notification.dataValues.reciever_id}`, {
+        message: notification.dataValues.message,
       });
     });
+  });
+
+  socket.on("fetchAllTables", () => {
+    console.log({ all: "requrest" });
+    setTimeout(() => {
+      socket.broadcast.emit("fetchTables");
+    }, 1000);
   });
 
   socket.emit("message", "hello connected");
