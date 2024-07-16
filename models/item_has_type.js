@@ -44,7 +44,6 @@ module.exports = (sequelize, DataTypes) => {
     {
       sequelize,
       modelName: "item_has_type",
-      paranoid: true,
       underscored: true,
       createdAt: "created_at",
       updatedAt: "updated_at",

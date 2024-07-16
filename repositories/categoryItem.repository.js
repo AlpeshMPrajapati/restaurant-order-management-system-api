@@ -1,16 +1,15 @@
 const db = require("../models/index");
+const { getTypesByCategoryId } = require("./types.repository");
 const {
   category,
   category_item,
   assets,
-  item_has_type,
   type,
   order_item,
   order,
 } = db;
 
 exports.getCategoryItemById = async (id) => {
-  const t = await db.sequelize.transaction();
   try {
     const menuItem = await category_item.findByPk(
       id,
@@ -40,16 +39,13 @@ exports.getCategoryItemById = async (id) => {
             as: "types",
           },
         ],
-      },
-      { transaction: t }
+      }
     );
 
     console.log(menuItem);
-    await t.commit();
 
     return menuItem;
   } catch (error) {
-    await t.rollback();
     throw error;
   }
 };
@@ -147,16 +143,23 @@ exports.getTopItem = async () => {
       limit: 5,
     });
 
-    const items = topItems.map((item) => ({
-      id: item.dataValues.item_id,
-      name: item.dataValues.category_item.name,
-      price: item.dataValues.category_item.price,
-      description: item.dataValues.category_item.description,
-      is_available: item.dataValues.category_item.is_available,
-      category_id: item.dataValues.category_item.category_id,
-      total_quantity: item.dataValues.total_quantity,
-      url: item.dataValues.assets.url,
-    }));
+    const items = await Promise.all(
+      topItems.map(async (item) => {
+        const types = await getTypesByCategoryId(item.dataValues.item_id);
+
+        return {
+          id: item.dataValues.item_id,
+          name: item.dataValues.category_item.name,
+          price: item.dataValues.category_item.price,
+          description: item.dataValues.category_item.description,
+          is_available: item.dataValues.category_item.is_available,
+          category_id: item.dataValues.category_item.category_id,
+          total_quantity: item.dataValues.total_quantity,
+          url: item.dataValues.assets.url,
+          types : types.types
+        };
+      })
+    );
 
     return items;
   } catch (error) {

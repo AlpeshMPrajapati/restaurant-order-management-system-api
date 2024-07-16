@@ -1,5 +1,5 @@
 const db = require("../models/index");
-const { category, category_item, assets, like } = db;
+const { category, category_item, assets, type } = db;
 
 exports.getCategoryById = async (id) => {
   try {
@@ -56,8 +56,8 @@ exports.getAllCategories = async () => {
               order: [["created_at", "DESC"]],
             },
             {
-              model: like,
-              key: "item_id",
+              model: type,
+              as: "types",
             },
           ],
         },
