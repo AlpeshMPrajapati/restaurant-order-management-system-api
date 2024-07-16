@@ -57,11 +57,17 @@ exports.updateCategoryTypes = async (itemId, types) => {
       transaction: t,
     });
     const itemTypesIds = itemTypes.map((itemType) => itemType.type_id);
+
     const typesIds = types.map((type) => type.value);
-    const missingTypes = typesIds.filter(
-      (type) => !itemTypesIds.includes(type)
+
+    const missingTypes = itemTypesIds.filter(
+      (type) => !typesIds.includes(type)
     );
-    const newTypes = typesIds.filter((type) => !missingTypes.includes(type));
+
+    const newTypes = typesIds.filter(
+      (type) => !missingTypes.includes(type) && !itemTypesIds.includes(type)
+    );
+
     const res = await Promise.all([
       item_has_type.destroy({
         where: { item_id: itemId, type_id: missingTypes },
