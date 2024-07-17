@@ -240,11 +240,14 @@ exports.getSearchedData = async (search) => {
     const result = await category_item.findAll({
       where: {
         [Op.or]: [
-          { name: { [Op.like]: `%${search}%` } },
-          { description: { [Op.like]: `%${search}%` } },
-          { id: search },
-          { price: search },
-        ],
+          db.Sequelize.literal(`category_item.name LIKE '%${search}%'`),
+          db.Sequelize.literal(`category_item.description LIKE '%${search}%'`),
+          db.Sequelize.literal(`category_item.id = '${search}'`),
+          db.Sequelize.literal(`category_item.price = '${search}'`),
+          db.Sequelize.where(db.Sequelize.col('category.name'), {
+            [Op.like]: `%${search}%`
+          })
+        ]
       },
       attributes: [
         "id",
@@ -257,14 +260,8 @@ exports.getSearchedData = async (search) => {
       include: [
         {
           model: category,
-          key: "category_id",
           attributes: [],
           required: true,
-          where: {
-            name: {
-              [Op.like]: `%${search}%`,
-            },
-          },
         },
         {
           model: type,

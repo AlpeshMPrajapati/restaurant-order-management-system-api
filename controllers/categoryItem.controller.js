@@ -183,6 +183,7 @@ exports.getAllCategoryItems = asyncHandler(async (req, res) => {
 
 exports.getSearchedData = asyncHandler(async(req,res)=>{
   const { search } = req.query;
+  console.log({search:search})
   const searchedItems = await getSearchedData(search);
 
   return res.json(
