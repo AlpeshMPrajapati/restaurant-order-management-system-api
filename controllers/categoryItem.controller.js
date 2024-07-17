@@ -12,6 +12,7 @@ const {
   getAllCategoryItems,
   getTrendingItem,
   getInitialTopItem,
+  getSearchedData,
 } = require("../repositories/categoryItem.repository");
 const { uploadImageToCloudinary } = require("../services/cloudinary.service");
 const {
@@ -23,7 +24,9 @@ const { getAllCategories } = require("../repositories/category.repository");
 // Create Menu Item
 exports.createCategoryItem = asyncHandler(async (req, res) => {
   const { name, description, price, categoryId, isAvailable, types } = req.body;
-  const itemTypes = JSON.parse(types);
+  if (Array.isArray(types)) {
+    const itemTypes = JSON.parse(types);
+  }
   const itemImage = req.file?.path;
 
   if (!itemImage) {
@@ -46,7 +49,9 @@ exports.createCategoryItem = asyncHandler(async (req, res) => {
     itemImagesUrl.secure_url
   );
 
-  const ItemTypes = createCategoryTypes(newMenuItem.id, itemTypes);
+  if (Array.isArray(types)) {
+    const ItemTypes = createCategoryTypes(newMenuItem.id, itemTypes);
+  }
 
   return res.status(201).json(
     new ApiResponse(
@@ -155,14 +160,12 @@ exports.getTopItem = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Top item not found");
   }
 
-  if(!topItem.length){
+  if (!topItem.length) {
     const items = await getInitialTopItem();
-    console.log(items)
+    console.log(items);
     return res.json(
       new ApiResponse(200, items, "Top Item retrieved successfully")
     );
-
-
   }
 
   return res.json(
@@ -172,8 +175,17 @@ exports.getTopItem = asyncHandler(async (req, res) => {
 
 exports.getAllCategoryItems = asyncHandler(async (req, res) => {
   const categoryItems = await getAllCategoryItems();
-  
+
   return res.json(
     new ApiResponse(200, categoryItems, "Category Items retrieved successfully")
   );
 });
+
+exports.getSearchedData = asyncHandler(async(req,res)=>{
+  const { search } = req.query;
+  const searchedItems = await getSearchedData(search);
+
+  return res.json(
+    new ApiResponse(200, searchedItems, "Searched items retrieved successfully")
+  );
+})

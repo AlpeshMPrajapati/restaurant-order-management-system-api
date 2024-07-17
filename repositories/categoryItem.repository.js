@@ -1,3 +1,4 @@
+const { Op } = require("sequelize");
 const db = require("../models/index");
 const { getTypesByCategoryId } = require("./types.repository");
 const { category, category_item, assets, type, order_item, order } = db;
@@ -219,6 +220,51 @@ exports.getAllCategoryItems = async () => {
           key: "category_id",
           attributes: [],
           required: true,
+        },
+        {
+          model: type,
+          as: "types",
+        },
+      ],
+      order: [["id", "ASC"]],
+    });
+
+    return result;
+  } catch (error) {
+    throw error;
+  }
+};
+
+exports.getSearchedData = async (search) => {
+  try {
+    const result = await category_item.findAll({
+      where: {
+        [Op.or]: [
+          { name: { [Op.like]: `%${search}%` } },
+          { description: { [Op.like]: `%${search}%` } },
+          { id: search },
+          { price: search },
+        ],
+      },
+      attributes: [
+        "id",
+        [db.Sequelize.col("category.name"), "category_name"],
+        "name",
+        "description",
+        "price",
+        "is_available",
+      ],
+      include: [
+        {
+          model: category,
+          key: "category_id",
+          attributes: [],
+          required: true,
+          where: {
+            name: {
+              [Op.like]: `%${search}%`,
+            },
+          },
         },
         {
           model: type,

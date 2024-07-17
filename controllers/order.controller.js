@@ -8,6 +8,7 @@ const {
   deleteOrder,
   getAllOrders,
   getOrdersByUser,
+  getSearchedOrderOfAdmin,
 } = require("../repositories/order.repository");
 const db = require("../models");
 const {
@@ -148,5 +149,22 @@ exports.getOrdersOfUser = asyncHandler(async (req, res) => {
   const orders = await getOrdersByUser(userId);
   return res.json(
     new ApiResponse(200, orders, "Orders retrieved successfully")
+  );
+});
+
+exports.getSearchedOrderOfAdmin = asyncHandler(async (req, res) => {
+  const { search } = req.query;
+  const orders = await getSearchedOrderOfAdmin(search);
+  return res.json(
+    new ApiResponse(200, orders, "Searched orders retrieved successfully")
+  );
+});
+
+exports.getSearchedOrderOfUser = asyncHandler(async (req, res) => {
+  const { search } = req.query;
+  const userId = req.user.id;
+  const orders = await getSearchedOrderOfUser(search, userId);
+  return res.json(
+    new ApiResponse(200, orders, "Searched orders retrieved successfully")
   );
 });
