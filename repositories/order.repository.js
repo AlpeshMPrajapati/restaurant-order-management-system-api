@@ -1,3 +1,4 @@
+const { Op } = require("sequelize");
 const db = require("../models/index");
 const { order, order_item, table, category_item, type, assets } = db;
 
@@ -178,6 +179,76 @@ exports.getOrdersByUser = async (userId) => {
     });
 
     return orders;
+  } catch (error) {
+    throw error;
+  }
+};
+
+exports.getSearchedOrderOfAdmin = async (search) => {
+  try {
+    const orders = await order.findAll({
+      where: {
+        [Op.or]: {
+          id:{
+            [Op.like]: `%${search}%`,
+          },
+          total: {
+            [Op.like]: `%${search}%`,
+          },
+          table_id: {
+            [Op.like]: `%${search}%`,
+          },
+          user_id: {
+            [Op.like]: `%${search}%`,
+          },
+        },
+      },
+      attributes: [
+        "id",
+        "status",
+        "total",
+        "table_id",
+        "user_id",
+        "start_time",
+        "complete_time",
+        "created_at",
+      ],
+      include: [
+        {
+          model: order_item,
+          attributes: [
+            "id",
+            "order_id",
+            "item_id",
+            "type_id",
+            "quantity",
+            "price",
+          ],
+        },
+      ],
+      order: [["created_at", "DESC"]],
+    });
+    const data = [...orders];
+    const searchResult = data.map((order) => ({
+      id: order.dataValues.id,
+      total: order.dataValues.total,
+      table_id: order.dataValues.table_id,
+      user_id: order.dataValues.user_id,
+      start_time: new Date(order.dataValues.start_time).toLocaleTimeString(),
+      date: new Date(order.dataValues.start_time).toLocaleDateString(),
+      complete_time: order.dataValues.complete_time
+        ? new Date(order.dataValues.complete_time).toLocaleTimeString()
+        : "Not Completed",
+      status_str:
+        order.dataValues.status === -1
+          ? "Cancelled"
+          : order.status === 0
+          ? "Pending"
+          : order.status === 1
+          ? "Completed"
+          : "",
+    }));
+    return searchResult;
   } catch (error) {
     throw error;
   }

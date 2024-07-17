@@ -2,21 +2,49 @@ const db = require("../models/index");
 const { fn, col } = require("sequelize");
 const { order, order_item, category_item } = db;
 
-exports.getOrderCountByMonth = async () => {
+exports.getOrderCountByFilter = async (filter) => {
   try {
-    const results = await order.findAll({
-      attributes: [
-        [fn("DATE_FORMAT", col("created_at"), "%Y-%m"), "month"],
-        [fn("COUNT", col("id")), "order_count"],
-      ],
-      group: [fn("DATE_FORMAT", col("created_at"), "%Y-%m")],
-      order: [[fn("DATE_FORMAT", col("created_at"), "%Y-%m"), "ASC"]],
-    });
-
-    const formattedResults = results.map((result) => ({
-      month: result.dataValues.month,
-      order_count: result.dataValues.order_count,
-    }));
+    let formattedResults;
+    if (filter === "month") {
+      const results = await order.findAll({
+        attributes: [
+          [fn("DATE_FORMAT", col("created_at"), "%Y-%m"), "month"],
+          [fn("COUNT", col("id")), "order_count"],
+        ],
+        group: [fn("DATE_FORMAT", col("created_at"), "%Y-%m")],
+        order: [[fn("DATE_FORMAT", col("created_at"), "%Y-%m"), "ASC"]],
+      });
+      formattedResults = results.map((result) => ({
+        data: result.dataValues.month,
+        order_count: result.dataValues.order_count,
+      }));
+    } else if (filter === "week") {
+      const results = await order.findAll({
+        attributes: [
+          [fn("DATE_FORMAT", col("created_at"), "%Y-%U"), "week"],
+          [fn("COUNT", col("id")), "order_count"],
+        ],
+        group: [fn("DATE_FORMAT", col("created_at"), "%Y-%U")],
+        order: [[fn("DATE_FORMAT", col("created_at"), "%Y-%U"), "ASC"]],
+      });
+      formattedResults = results.map((result) => ({
+        data: result.dataValues.week,
+        order_count: result.dataValues.order_count,
+      }));
+    } else if (filter === "year") {
+      const results = await order.findAll({
+        attributes: [
+          [fn("DATE_FORMAT", col("created_at"), "%Y"), "year"],
+          [fn("COUNT", col("id")), "order_count"],
+        ],
+        group: [fn("DATE_FORMAT", col("created_at"), "%Y")],
+        order: [[fn("DATE_FORMAT", col("created_at"), "%Y"), "ASC"]],
+      });
+      formattedResults = results.map((result) => ({
+        data: result.dataValues.year,
+        order_count: result.dataValues.order_count,
+      }));
+    }
 
     return formattedResults;
   } catch (error) {
@@ -61,26 +89,75 @@ exports.getTrendingItem = async () => {
 };
 
 // monthly revenue for the chart
-exports.getMonthlyRevenue = async () => {
+exports.getRevenueByFilter = async (filter) => {
   try {
-    // in order table we have total of each order paid by user we can calculate revenue from there
-    const monthlyRevenue = await order.findAll({
-      attributes: [
-        [
-          db.Sequelize.fn(
-            "date_format",
-            db.Sequelize.col("created_at"),
-            "%Y-%m"
-          ),
-          "month",
+    let formattedResults;
+    if (filter === "month") {
+      const results = await order.findAll({
+        attributes: [
+          [
+            db.Sequelize.fn(
+              "date_format",
+              db.Sequelize.col("created_at"),
+              "%Y-%m"
+            ),
+            "month",
+          ],
+          [db.Sequelize.fn("sum", db.Sequelize.col("total")), "total_amount"],
         ],
-        [db.Sequelize.fn("sum", db.Sequelize.col("total")), "total_amount"],
-      ],
-      where: { status: 1 },
-      group: ["month"],
-      order: [[db.Sequelize.literal("month"), "ASC"]],
-    });
-    return monthlyRevenue;
+        where: { status: 1 },
+        group: ["month"],
+        order: [[db.Sequelize.literal("month"), "ASC"]],
+      });
+      formattedResults = results.map((result) => ({
+        data: result.dataValues.month,
+        revenue: result.dataValues.total_amount,
+      }));
+    } else if (filter === "week") {
+      const results = await order.findAll({
+        attributes: [
+          [
+            db.Sequelize.fn(
+              "date_format",
+              db.Sequelize.col("created_at"),
+              "%Y-%U"
+            ),
+            "week",
+          ],
+          [db.Sequelize.fn("sum", db.Sequelize.col("total")), "total_amount"],
+        ],
+        where: { status: 1 },
+        group: ["week"],
+        order: [[db.Sequelize.literal("week"), "ASC"]],
+      });
+
+      formattedResults = results.map((result) => ({
+        data: result.dataValues.week,
+        revenue: result.dataValues.total_amount,
+      }));
+    } else if (filter === "year") {
+      const results = await order.findAll({
+        attributes: [
+          [
+            db.Sequelize.fn(
+              "date_format",
+              db.Sequelize.col("created_at"),
+              "%Y"
+            ),
+            "year",
+          ],
+          [db.Sequelize.fn("sum", db.Sequelize.col("total")), "total_amount"],
+        ],
+        where: { status: 1 },
+        group: ["year"],
+        order: [[db.Sequelize.literal("year"), "ASC"]],
+      });
+      formattedResults = results.map((result) => ({
+        data: result.dataValues.year,
+        revenue: result.dataValues.total_amount,
+      }));
+    }
+    return formattedResults;
   } catch (error) {
     throw error;
   }

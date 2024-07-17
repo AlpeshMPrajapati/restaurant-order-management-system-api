@@ -8,6 +8,7 @@ const {
   deleteCategoryItem,
   getTopItem,
   getAllCategoryItems,
+  getSearchedData,
 } = require("../controllers/categoryItem.controller");
 const { validateData } = require("../middlewares/validation.middleware");
 const {
@@ -27,6 +28,7 @@ router
     createCategoryItem
   ).get(getAllCategoryItems)
 
+router.route("/product").get(auth,checkPermission(['ADMIN.READ']),getSearchedData )  
 
 router
   .route("/category/:categoryId")
