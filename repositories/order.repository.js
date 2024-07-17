@@ -186,10 +186,22 @@ exports.getOrdersByUser = async (userId) => {
 
 exports.getSearchedOrderOfAdmin = async (search) => {
   try {
+    const statusTerms = [
+      { term: "pending", value: 0 },
+      { term: "completed", value: 1 },
+      { term: "cancelled", value: -1 },
+    ];
+
+    const matchingStatusValues = statusTerms
+      .filter((status) =>
+        status.term.toLowerCase().includes(search.toLowerCase())
+      )
+      .map((status) => status.value);
+
     const orders = await order.findAll({
       where: {
         [Op.or]: {
-          id:{
+          id: {
             [Op.like]: `%${search}%`,
           },
           total: {
@@ -201,6 +213,9 @@ exports.getSearchedOrderOfAdmin = async (search) => {
           user_id: {
             [Op.like]: `%${search}%`,
           },
+          status:{
+            [Op.in] : matchingStatusValues
+          }
         },
       },
       attributes: [
