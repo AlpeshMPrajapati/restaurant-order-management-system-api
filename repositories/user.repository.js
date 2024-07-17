@@ -11,6 +11,16 @@ exports.getUserById = async (id) => {
   }
 };
 
+exports.getUserByRoleId = async (roles) => {
+  try {
+    const res = await user.findAll({ where: { role_id: roles } });
+
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};
+
 exports.getUserByEmail = async (email) => {
   try {
     const res = await user.findOne({ where: { email: email }, raw: true });

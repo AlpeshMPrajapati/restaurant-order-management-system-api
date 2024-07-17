@@ -8,7 +8,8 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      notification.belongsTo(models.user, { foreignKey: "user_id" });
+      notification.belongsTo(models.user, { foreignKey: "sender_id" });
+      notification.belongsTo(models.user, { foreignKey: "reciever_id" });
       notification.belongsTo(models.order, { foreignKey: "order_id" });
     }
   }

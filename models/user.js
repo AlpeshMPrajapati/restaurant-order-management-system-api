@@ -11,7 +11,8 @@ module.exports = (sequelize, DataTypes) => {
       user.belongsTo(models.role, { foreignKey: "role_id" });
       user.hasMany(models.order, { foreignKey: "user_id" });
       user.hasMany(models.profile_pictures, { foreignKey: "user_id" });
-      user.hasMany(models.notification, { foreignKey: "user_id" });
+      user.hasMany(models.notification, { foreignKey: "sender_id" });
+      user.hasMany(models.notification, { foreignKey: "reciever_id" });
     }
   }
   user.init(
