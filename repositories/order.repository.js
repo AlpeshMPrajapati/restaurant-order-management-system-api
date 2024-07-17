@@ -176,7 +176,7 @@ exports.getOrdersByUser = async (userId) => {
       where: { user_id: userId },
       order: [["created_at", "DESC"]],
     });
-    console.log(orders);
+
     return orders;
   } catch (error) {
     throw error;

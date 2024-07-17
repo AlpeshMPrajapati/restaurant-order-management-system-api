@@ -13,6 +13,7 @@ const { getOrderById } = require("./repositories/order.repository");
 const { updateTable } = require("./repositories/table.repository");
 const {
   createNotification,
+  getNotificationByUserId,
 } = require("./repositories/notification.repository");
 
 const server = app.listen(PORT, () => {
@@ -29,7 +30,7 @@ io.on("connection", (socket) => {
   let url = req.headers.referer;
   let time = new Date(req.time).toLocaleString();
   let fullURL = `${time} : SOCKET :  ${url} \n`;
-
+  const intervals = [];
   socket.on("check_permission", async (orderId) => {
     const order = await getOrderById(orderId);
 
@@ -85,22 +86,57 @@ io.on("connection", (socket) => {
     }, 1800000);
 
     notifications.forEach((notification) => {
-      socket.broadcast.emit(`notification-${notification.dataValues.reciever_id}`, {
-        message: notification.dataValues.message,
-      });
+      socket.broadcast.emit(
+        `fetchNotificationOfUser-${notification.dataValues.reciever_id}`
+      );
     });
   });
 
   socket.on("fetchAllTables", () => {
-    console.log({ all: "requrest" });
     setTimeout(() => {
       socket.broadcast.emit("fetchTables");
     }, 1000);
   });
 
+  socket.on("fetchNotifications", (id) => {
+    const notificationInterval = setInterval(() => {
+      socket.broadcast.emit(`fetchNotificationOfUser-${id}`);
+    }, 60 * 1000);
+    intervals.push(notificationInterval);
+  });
+
+  socket.on("sendNotificationToUser", async (orderId) => {
+    const order = await getOrderById(orderId);
+    if (!order) {
+      return;
+    }
+    const user = await db.user.findByPk(order.dataValues.user_id);
+    if (!user) {
+      return;
+    }
+
+    socket.broadcast.emit(`fetchNotificationOfUser-${user.dataValues.id}`);
+  });
+
+  socket.on("fetchOrder", (orderId) => {
+    socket.broadcast.emit(`fetchOrder-${orderId}`);
+  });
+
+  socket.on("fetchProduct", (id) => {
+    socket.broadcast.emit(`fetchAllProducts`);
+    socket.broadcast.emit(`fetchProduct-${id}`);
+  });
+
+  socket.on("fetchProducts", () => {
+    socket.broadcast.emit(`fetchAllProducts`);
+  });
+
   socket.emit("message", "hello connected");
 
   socket.on("disconnect", () => {
+    intervals.forEach((interval) => {
+      clearInterval(interval);
+    });
     console.log("A user disconnected");
   });
 });

@@ -10,6 +10,10 @@ const {
   getOrdersByUser,
 } = require("../repositories/order.repository");
 const db = require("../models");
+const {
+  createNotification,
+} = require("../repositories/notification.repository");
+const { getUserByRoleId } = require("../repositories/user.repository");
 
 // Create Order
 exports.createOrder = asyncHandler(async (req, res) => {
@@ -81,6 +85,40 @@ exports.updateOrder = asyncHandler(async (req, res) => {
   }
 
   const updated = await getOrderById(id);
+
+  if (req.user.roleId === 2 || req.user.roleId === 3) {
+    let msg = "";
+    if (Number(status) === 1) {
+      msg = `Your Order has been completed. Enjoy your meal!`;
+    }
+    if (Number(status) === -1) {
+      msg = `Your Order has been cancelled. Please try again later.`;
+    }
+    if (Number(status) === 0) {
+      msg = `Your Order status has been updated!`;
+    }
+    await createNotification({
+      sender_id: req.user.id,
+      reciever_id: updated.dataValues.user_id,
+      order_id: updated.dataValues.id,
+      message: msg,
+      type: 1,
+    });
+  } else if (req.user.roleId === 1) {
+    const users = await getUserByRoleId([2, 3]);
+    console.log(users);
+    const notification = await Promise.all(
+      users.map(async (user) => {
+        return await createNotification({
+          sender_id: req.user.id,
+          reciever_id: user.dataValues.id,
+          order_id: updated.dataValues.id,
+          message: `Your Order status has been updated!`,
+          type: 3,
+        });
+      })
+    );
+  }
 
   return res.json(new ApiResponse(200, updated, "Order updated successfully"));
 });
