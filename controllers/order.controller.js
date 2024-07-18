@@ -65,7 +65,7 @@ exports.getOrderById = asyncHandler(async (req, res) => {
 exports.updateOrder = asyncHandler(async (req, res) => {
   const id = req.params.id;
   const { status, orderItems } = req.body;
-
+  console.log(orderItems)
   let data = { status };
   const completeTime = status === "1" ? new Date() : null;
 
@@ -163,7 +163,14 @@ exports.getSearchedOrderOfAdmin = asyncHandler(async (req, res) => {
 exports.getSearchedOrderOfUser = asyncHandler(async (req, res) => {
   const { search } = req.query;
   const userId = req.user.id;
-  const orders = await getSearchedOrderOfUser(search, userId);
+  let orders;
+
+  if(search.trim()){
+    orders = await getSearchedOrderOfUser(search, userId);
+  }
+  else{
+    orders = await getAllOrders();
+  }
   return res.json(
     new ApiResponse(200, orders, "Searched orders retrieved successfully")
   );

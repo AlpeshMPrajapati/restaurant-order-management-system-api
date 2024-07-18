@@ -24,8 +24,9 @@ const { getAllCategories } = require("../repositories/category.repository");
 // Create Menu Item
 exports.createCategoryItem = asyncHandler(async (req, res) => {
   const { name, description, price, categoryId, isAvailable, types } = req.body;
-  if (Array.isArray(types)) {
-    const itemTypes = JSON.parse(types);
+  let itemTypes;
+  if (Array.isArray(JSON.parse(types))) {
+    itemTypes = JSON.parse(types);
   }
   const itemImage = req.file?.path;
 
@@ -49,7 +50,7 @@ exports.createCategoryItem = asyncHandler(async (req, res) => {
     itemImagesUrl.secure_url
   );
 
-  if (Array.isArray(types)) {
+  if (Array.isArray(JSON.parse(types))) {
     const ItemTypes = createCategoryTypes(newMenuItem.id, itemTypes);
   }
 

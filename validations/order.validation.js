@@ -18,6 +18,6 @@ exports.createOrderSchema = z.object({
 
 exports.updateOrderSchema = z.object({
   total: z.number().int().optional(),
-  status: z.enum(["0","1","-1"]),
+  status: z.enum(["0","1","-1"]).default("0"),
   completeTime: z.date().optional(),
 });

@@ -71,6 +71,7 @@ exports.updateOrder = async (id, updateDetails, newOrderItems) => {
 
     if (newOrderItems && newOrderItems.length > 0) {
       const existingOrderItems = await order_item.findAll({
+        attributes:["order_id","item_id","id",],
         where: { order_id: id },
         transaction: t,
       });
@@ -90,6 +91,10 @@ exports.updateOrder = async (id, updateDetails, newOrderItems) => {
 
       // Insert or update order items
       for (const item of newOrderItems) {
+        if(item.type_id === "-"){
+          item.type_id = null;
+        }
+
         if (existingOrderItemsId.includes(Number(item.id))) {
           await order_item.update(item, {
             where: { id: item.id },

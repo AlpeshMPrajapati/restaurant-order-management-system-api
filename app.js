@@ -119,6 +119,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("fetchOrder", (orderId) => {
+    socket.broadcast.emit("fetchOrders")
     socket.broadcast.emit(`fetchOrder-${orderId}`);
   });
 
@@ -148,7 +149,7 @@ app.use(cookieParser());
 app.use(express.static("public"));
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: ["http://192.168.22.79:3000","http://localhost:3000"],
     credentials: true,
   })
 );
