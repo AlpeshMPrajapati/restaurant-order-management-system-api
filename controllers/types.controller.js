@@ -7,6 +7,7 @@ const {
   createType,
   getTypeById,
   updateType,
+  deleteTypes,
 } = require("../repositories/types.repository");
 
 exports.getTypesByCategoryId = asyncHandler(async (req, res) => {
@@ -57,4 +58,18 @@ exports.updateType = asyncHandler(async (req, res) => {
   const updatedType = await getTypeById(id);
 
   return res.json(new ApiResponse(200, updatedType, "Type Updated"));
+});
+
+exports.deleteType = asyncHandler(async (req, res) => {
+  const id = req.params.id;
+  const data = await getTypeById(id);
+  if (!data) {
+    throw new ApiError(404, "Type not found");
+  }
+  const deleted = await deleteTypes(id);
+  if (!deleted) {
+    throw new ApiError(404, "Type not found");
+  }
+
+  return res.json(new ApiResponse(200, null, "Type Deleted"));
 });

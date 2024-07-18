@@ -120,3 +120,14 @@ exports.updateType = async (id, detail) => {
     throw error;
   }
 };
+
+exports.deleteTypes = async (id) => {
+  try {
+    const res = await type.destroy({
+      where: { id: id },
+    });
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};

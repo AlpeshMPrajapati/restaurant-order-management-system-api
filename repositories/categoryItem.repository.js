@@ -237,17 +237,31 @@ exports.getAllCategoryItems = async () => {
 
 exports.getSearchedData = async (search) => {
   try {
+    const availableTerm = [
+      { term: "true", value: 1 },
+      { term: "false", value: 0 },
+    ];
+
+    const matchingAvailableValues = availableTerm
+      .filter((status) =>
+        status.term.toLowerCase().includes(search.toLowerCase())
+      )
+      .map((status) => status.value);
+
     const result = await category_item.findAll({
       where: {
         [Op.or]: [
           db.Sequelize.literal(`category_item.name LIKE '%${search}%'`),
-          db.Sequelize.literal(`category_item.description LIKE '%${search}%'`),
-          db.Sequelize.literal(`category_item.id = '${search}'`),
-          db.Sequelize.literal(`category_item.price = '${search}'`),
-          db.Sequelize.where(db.Sequelize.col('category.name'), {
-            [Op.like]: `%${search}%`
-          })
-        ]
+          matchingAvailableValues.length > 0 &&
+            db.Sequelize.literal(
+              `category_item.is_available IN (${matchingAvailableValues})`
+            ),
+          db.Sequelize.literal(`category_item.id LIKE '%${search}%'`),
+          db.Sequelize.literal(`category_item.price LIKE '%${search}%'`),
+          db.Sequelize.where(db.Sequelize.col("category.name"), {
+            [Op.like]: `%${search}%`,
+          }),
+        ],
       },
       attributes: [
         "id",
