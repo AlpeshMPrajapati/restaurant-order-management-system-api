@@ -65,7 +65,7 @@ exports.getOrderById = asyncHandler(async (req, res) => {
 exports.updateOrder = asyncHandler(async (req, res) => {
   const id = req.params.id;
   const { status, orderItems } = req.body;
-  console.log(orderItems)
+
   let data = { status };
   const completeTime = status === "1" ? new Date() : null;
 
@@ -89,6 +89,7 @@ exports.updateOrder = asyncHandler(async (req, res) => {
 
   if (req.user.roleId === 2 || req.user.roleId === 3) {
     let msg = "";
+
     if (Number(status) === 1) {
       msg = `Your Order has been completed. Enjoy your meal!`;
     }
@@ -98,6 +99,7 @@ exports.updateOrder = asyncHandler(async (req, res) => {
     if (Number(status) === 0) {
       msg = `Your Order status has been updated!`;
     }
+
     await createNotification({
       sender_id: req.user.id,
       reciever_id: updated.dataValues.user_id,
@@ -107,14 +109,14 @@ exports.updateOrder = asyncHandler(async (req, res) => {
     });
   } else if (req.user.roleId === 1) {
     const users = await getUserByRoleId([2, 3]);
-    console.log(users);
+
     const notification = await Promise.all(
       users.map(async (user) => {
         return await createNotification({
           sender_id: req.user.id,
           reciever_id: user.dataValues.id,
           order_id: updated.dataValues.id,
-          message: `Your Order status has been updated!`,
+          message: `Order #${updated.dataValues.id} status has been updated!`,
           type: 3,
         });
       })
@@ -165,10 +167,9 @@ exports.getSearchedOrderOfUser = asyncHandler(async (req, res) => {
   const userId = req.user.id;
   let orders;
 
-  if(search.trim()){
+  if (search.trim()) {
     orders = await getSearchedOrderOfUser(search, userId);
-  }
-  else{
+  } else {
     orders = await getAllOrders();
   }
   return res.json(

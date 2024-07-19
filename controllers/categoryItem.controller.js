@@ -114,7 +114,6 @@ exports.updateCategoryItem = asyncHandler(async (req, res) => {
   const itemTypes = JSON.parse(types);
 
   if (req.file && req?.file?.path) {
-    console.log(req.file);
     url = await uploadImageToCloudinary(req.file.path);
     await createAssets(id, url.secure_url);
   }
@@ -163,7 +162,6 @@ exports.getTopItem = asyncHandler(async (req, res) => {
 
   if (!topItem.length) {
     const items = await getInitialTopItem();
-    console.log(items);
     return res.json(
       new ApiResponse(200, items, "Top Item retrieved successfully")
     );
@@ -182,12 +180,11 @@ exports.getAllCategoryItems = asyncHandler(async (req, res) => {
   );
 });
 
-exports.getSearchedData = asyncHandler(async(req,res)=>{
+exports.getSearchedData = asyncHandler(async (req, res) => {
   const { search } = req.query;
-  console.log({search:search})
   const searchedItems = await getSearchedData(search);
 
   return res.json(
     new ApiResponse(200, searchedItems, "Searched items retrieved successfully")
   );
-})
+});

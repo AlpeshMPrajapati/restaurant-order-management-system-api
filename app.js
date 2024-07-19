@@ -62,7 +62,7 @@ io.on("connection", (socket) => {
     const users = await db.user.findAll({
       where: { role_id: { [Op.in]: [2, 3] } },
     });
-
+    socket.broadcast.emit("fetchOrders");
     const notifications = await Promise.all(
       users.map(async (user) => {
         const notification = await createNotification({
@@ -119,7 +119,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("fetchOrder", (orderId) => {
-    socket.broadcast.emit("fetchOrders")
+    socket.broadcast.emit("fetchOrders");
     socket.broadcast.emit(`fetchOrder-${orderId}`);
   });
 
@@ -149,7 +149,7 @@ app.use(cookieParser());
 app.use(express.static("public"));
 app.use(
   cors({
-    origin: ["http://192.168.22.79:3000","http://localhost:3000"],
+    origin: ["http://192.168.22.79:3000", "http://localhost:3000"],
     credentials: true,
   })
 );

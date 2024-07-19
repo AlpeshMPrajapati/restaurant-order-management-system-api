@@ -14,7 +14,7 @@ const router = express.Router();
 router
   .route("/")
   .get(getTypesByCategoryId)
-  .post(auth, checkPermission(["ADMIN.CREATE"]), createType);
+  .post(auth, checkPermission(["ADMIN.WRITE"]), createType);
 router.route("/all").get(getTypes);
 router
   .route("/:id")

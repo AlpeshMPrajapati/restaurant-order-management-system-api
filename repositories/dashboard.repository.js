@@ -48,7 +48,6 @@ exports.getOrderCountByFilter = async (filter) => {
 
     return formattedResults;
   } catch (error) {
-    console.error("Error fetching month-wise order count:", error);
     throw error;
   }
 };

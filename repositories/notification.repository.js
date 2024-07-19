@@ -15,7 +15,6 @@ exports.getNotificationByUserId = async (userId) => {
       order: [["created_at", "DESC"]],
     });
   } catch (error) {
-    console.log(error);
     throw error;
   }
 };
