@@ -51,3 +51,24 @@ exports.getUserProfile = async (userId) => {
     throw error;
   }
 };
+
+exports.getUserByActivationKey = async (key) => {
+  try {
+    const res = await user.findOne({ where: { activation_key: key } });
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};
+
+exports.updateUser = async (id, details) => {
+  try {
+    const userItem = await user.findByPk(id);
+    if (!userItem) return null;
+    await userItem.update(details);
+
+    return userItem;
+  } catch (error) {
+    throw error;
+  }
+};

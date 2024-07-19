@@ -5,12 +5,16 @@ const {
   getUserByEmail,
   createUser,
   getUserProfile,
+  getUserByActivationKey,
+  updateUser,
 } = require("../repositories/user.repository");
 const { uploadImageToCloudinary } = require("../services/cloudinary.service");
 const db = require("../models/index");
 const { profile_pictures } = db;
 const bcrypt = require("bcrypt");
 const JWT = require("jsonwebtoken");
+const mailSender = require("../services/mailSender.service");
+const { resetPasswordTemplate } = require("../Templates/forgotPassword");
 require("dotenv").config();
 
 exports.registerUser = asyncHandler(async (req, res) => {
@@ -58,7 +62,7 @@ exports.registerUser = asyncHandler(async (req, res) => {
     phone_no: phoneNo,
     address: address,
     activation_key: activationKey,
-    is_active:1
+    is_active: 1,
   });
 
   user.profile = avatar.secure_url;
@@ -104,7 +108,14 @@ exports.loginUser = asyncHandler(async (req, res) => {
     expiresIn: "1d",
   });
 
-  const { password: _, ...userDetail } = user;
+  const {
+    password: _,
+    activation_key,
+    created_at,
+    updated_at,
+    deleted_at,
+    ...userDetail
+  } = user;
 
   return res
     .status(200)
@@ -133,4 +144,54 @@ exports.currUser = asyncHandler(async (req, res) => {
 exports.logout = asyncHandler((req, res) => {
   res.clearCookie("token");
   return res.status(200).json(new ApiResponse(200, null));
+});
+
+exports.forgotPassword = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+  const user = await getUserByEmail(email);
+
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+
+  const resetKey = crypto.randomUUID();
+  const updated_user = await updateUser(user.id, { activation_key: resetKey });
+  // send mail using nodemon
+  const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetKey}`;
+
+  await mailSender(
+    user.email,
+    "Reset Password",
+    resetPasswordTemplate(`${user.first_name} ${user.last_name}`, resetUrl)
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, null, "Mail sent successfully"));
+});
+
+exports.resetPassword = asyncHandler(async (req, res) => {
+  const { password, confirmPassword } = req.body;
+  const resetKey = req.query.token;
+
+  if (password !== confirmPassword) {
+    throw new ApiError(400, "Password and Confirm Password doesn't match!");
+  }
+
+  const user = await getUserByActivationKey(resetKey);
+
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+
+  let salt = bcrypt.genSaltSync(10);
+  const hashedPassword = await bcrypt.hashSync(password, salt);
+  const updated_user = await updateUser(user.id, {
+    password: hashedPassword,
+    activation_key: crypto.randomUUID(),
+  });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, null, "Password reset successfully"));
 });
