@@ -31,3 +31,19 @@ exports.loginUserSchema = z.object({
     .min(6, "Password  must be at least 6 characters")
     .max(20, "Password must be at most 20 characters"),
 });
+
+exports.resetPasswordSchema = z
+  .object({
+    password: z
+      .string({ required_error: "Password is required" })
+      .min(6, "Password  must be at least 6 characters")
+      .max(20, "Password must be at most 20 characters"),
+    confirmPassword: z
+      .string({ required_error: "Confirm Password is required" })
+      .min(6, "Password  must be at least 6 characters")
+      .max(20, "Password must be at most 20 characters"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
