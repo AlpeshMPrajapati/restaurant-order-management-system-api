@@ -5,9 +5,17 @@ const { validateData } = require("../middlewares/validation.middleware");
 const {
   registerUserSchema,
   loginUserSchema,
+  resetPasswordSchema,
 } = require("../validations/auth.validation");
-const { registerUser, loginUser, currUser, logout } = require("../controllers/auth.controller");
-const {auth} = require("../middlewares/auth.middleware")
+const {
+  registerUser,
+  loginUser,
+  currUser,
+  logout,
+  forgotPassword,
+  resetPassword,
+} = require("../controllers/auth.controller");
+const { auth } = require("../middlewares/auth.middleware");
 router
   .route("/register")
   .post(
@@ -19,5 +27,7 @@ router
 router.route("/login").post(validateData(loginUserSchema), loginUser);
 router.route("/currUser").get(auth, currUser);
 router.route("/logout").get(auth, logout);
+router.route("/forgot-password").post(forgotPassword);
+router.route("/reset-password").post(validateData(resetPasswordSchema),resetPassword);
 
 module.exports = router;
