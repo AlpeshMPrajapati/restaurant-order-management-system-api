@@ -101,11 +101,12 @@ io.on("connection", (socket) => {
             `fetchNotificationOfUser-${notification.dataValues.reciever_id}`
           );
         });
+      }else{
+        update();
       }
     };
 
     setTimeout(() => {
-      update();
       checkStatus()
       socket.broadcast.emit("fetchTables");
     }, 1800000);

@@ -59,6 +59,13 @@ exports.updateOrder = async (id, updateDetails, newOrderItems) => {
   const t = await db.sequelize.transaction();
 
   try {
+    const orderDetails = await order.findOne({ where: { id: id } });
+
+    if (!orderDetails) {
+      await t.rollback();
+      throw new Error("Order Not found");
+    }
+
     const updatedOrder = await order.update(updateDetails, {
       where: { id },
       transaction: t,
@@ -71,7 +78,7 @@ exports.updateOrder = async (id, updateDetails, newOrderItems) => {
 
     if (newOrderItems && newOrderItems.length > 0) {
       const existingOrderItems = await order_item.findAll({
-        attributes:["order_id","item_id","id",],
+        attributes: ["order_id", "item_id", "id"],
         where: { order_id: id },
         transaction: t,
       });
@@ -91,7 +98,7 @@ exports.updateOrder = async (id, updateDetails, newOrderItems) => {
 
       // Insert or update order items
       for (const item of newOrderItems) {
-        if(item.type_id === "-"){
+        if (item.type_id === "-") {
           item.type_id = null;
         }
 
@@ -107,6 +114,14 @@ exports.updateOrder = async (id, updateDetails, newOrderItems) => {
           });
         }
       }
+    }
+    if (updateDetails.status === "1" || updateDetails.status === "-1") {
+      console.log(updateDetails)
+      const tableUpdate = await table.update(
+        { is_available: true },
+        { where: { id: orderDetails.table_id } },
+        { transaction: t }
+      );
     }
 
     await t.commit();
@@ -218,9 +233,9 @@ exports.getSearchedOrderOfAdmin = async (search) => {
           user_id: {
             [Op.like]: `%${search}%`,
           },
-          status:{
-            [Op.in] : matchingStatusValues
-          }
+          status: {
+            [Op.in]: matchingStatusValues,
+          },
         },
       },
       attributes: [
