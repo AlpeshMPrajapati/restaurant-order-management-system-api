@@ -80,8 +80,33 @@ io.on("connection", (socket) => {
       await updateTable(order.dataValues.table_id, { is_available: true });
     };
 
+    const checkStatus = async () => {
+      const order = await getOrderById(id);
+
+      if (order.dataValues.status === 0) {
+        const notifications = await Promise.all(
+          users.map(async (user) => {
+            const notification = await createNotification({
+              sender_id: order.dataValues.user_id,
+              reciever_id: user.dataValues.id,
+              order_id: order.dataValues.id,
+              message: `Warning! order #${order.id} has not been prepared`,
+              type: 3,
+            });
+            return notification;
+          })
+        );
+        notifications.forEach((notification) => {
+          socket.broadcast.emit(
+            `fetchNotificationOfUser-${notification.dataValues.reciever_id}`
+          );
+        });
+      }
+    };
+
     setTimeout(() => {
       update();
+      checkStatus()
       socket.broadcast.emit("fetchTables");
     }, 1800000);
 
