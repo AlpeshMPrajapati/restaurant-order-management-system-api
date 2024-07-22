@@ -140,7 +140,7 @@ io.on("connection", (socket) => {
     if (!user) {
       return;
     }
-
+    socket.broadcast.emit("fetchTables");
     socket.broadcast.emit(`fetchNotificationOfUser-${user.dataValues.id}`);
   });
 
