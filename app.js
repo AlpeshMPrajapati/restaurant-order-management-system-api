@@ -83,7 +83,7 @@ io.on("connection", (socket) => {
     const checkStatus = async () => {
       const order = await getOrderById(id);
 
-      if (order.dataValues.status === 0) {
+      if (order.status === 0) {
         const notifications = await Promise.all(
           users.map(async (user) => {
             const notification = await createNotification({
