@@ -70,10 +70,7 @@ exports.updateOrder = asyncHandler(async (req, res) => {
   const completeTime = status === "1" ? new Date() : null;
 
   if (orderItems && orderItems.length) {
-    const total = orderItems.reduce(
-      (acc, item) => acc + item.quantity * item.price,
-      0
-    );
+    const total = orderItems.reduce((acc, item) => acc + item.price, 0);
     data.total = total;
   }
 
